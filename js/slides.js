@@ -140,9 +140,8 @@ window.buildSlides = function () {
                 <div class="u">${esc(n.unit)}</div>
                 <div style="font-size:32px;font-weight:900;margin-top:6px">🍽 ${esc(n.dish)}</div>
                 <dl>
-                  <dt>他們在做什麼</dt><dd>${esc(n.intel.summary)}</dd>
-                  <dt>今年最得意</dt><dd>${esc(n.intel.proud)}</dd>
-                  <dt>今年最血淚</dt><dd>${esc(n.intel.pain)}</dd>
+                  ${[['他們在做什麼', n.intel.summary], ['今年最得意', n.intel.proud], ['今年最血淚', n.intel.pain], ['天馬行空的計畫', n.intel.dream]]
+                    .filter(r => r[1]).slice(0, 3).map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}
                 </dl>
               </div>
             </div>

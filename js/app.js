@@ -429,8 +429,8 @@
               <div class="meta"><b>${esc(n.role)}</b>｜${esc(n.unit)}<br>
               ${esc(n.intro)}<br>
               ${P().notes[n.id] ? `📝 你問到：${esc(questionFor(n.id))} → <b>${esc(P().notes[n.id])}</b><br>` : ''}
-              📍 ${esc(n.intel.contact)}<br>
-              🤝 想合作：${esc(n.intel.partner)}</div></div></div>`;
+              ${n.intel.contact ? `📍 ${esc(n.intel.contact)}<br>` : ''}
+              ${n.intel.partner ? `🤝 想合作：${esc(n.intel.partner)}` : ''}</div></div></div>`;
           }).join('')}
         </div>
         <p class="count-line" style="margin-top:24px">共上 <b>${dishes.filter(d => !d.hidden).length}</b> / ${dishes.length} 道菜</p>
