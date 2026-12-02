@@ -68,6 +68,7 @@
 
   let pub = SYNC.pub, syncStatus = SYNC.status, lastRound = null;
   let foundAll = {};
+  const reporting = {};
   let freshDish = null;
 
   function activeRound() {
@@ -470,6 +471,13 @@
   SYNC.subscribe((p, status) => {
     const prevRound = lastRound;
     pub = p; syncStatus = status; lastRound = p.round;
+    // 主持人按了「全部重置」：清掉這支手機的任務進度（保留登入）
+    if (p.resetAt && p.resetAt !== S.resetAt) {
+      const had = Object.keys(S.progress || {}).length > 0;
+      S.progress = {}; S.steps = {}; S.tab = null; S.view = 'home'; S.resetAt = p.resetAt; save();
+      Object.keys(reporting).forEach(k => delete reporting[k]);
+      if (had && S.login && me()) { render(); scrollTo(0, 0); toast('主持人已重置遊戲，重新開始！'); return; }
+    }
     if (!S.login || !me()) return;
     if (prevRound !== null && p.round && p.round !== prevRound) {
       S.tab = p.round; save();
@@ -498,16 +506,19 @@
   }, 1000);
 
   // 把自己找到的 NPC 回報到全場大桌（沒連上網時，之後收到更新會再補送）
-  const reporting = {};
   function reportMine() {
     if (!S.login || !me()) return;
+    if (pub.resetAt && pub.resetAt !== S.resetAt) return;   // 重置中，不要補送舊紀錄
     const mineOnline = foundAll[S.login] || {};
     Object.keys(P().found).forEach(id => {
       if (mineOnline[id] || reporting[id]) return;
       reporting[id] = true;
-      SYNC.reportFound(S.login, id).catch(() => {}).finally(() => setTimeout(() => { delete reporting[id]; }, 15000));
+      SYNC.reportFound(S.login, id)
+        .then(ok => { if (ok) delete reporting[id]; else setTimeout(() => { delete reporting[id]; }, 10000); })
+        .catch(() => setTimeout(() => { delete reporting[id]; }, 10000));
     });
   }
+  setInterval(reportMine, 20000);   // 網路不穩時定期補送
   SYNC.subscribeFound(f => {
     foundAll = f;
     const el = document.getElementById('sharedTable');

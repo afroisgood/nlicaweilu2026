@@ -101,7 +101,8 @@
       <div class="panel">
         <h2>全場大桌</h2>
         <p class="note" id="foundSummary" style="font-size:15px;color:var(--cream)"></p>
-        <div class="row"><button class="cbtn ghost" data-a="clearFound" ${busy ? 'disabled' : ''}>🧹 清除全場上菜紀錄（測試完、活動開始前按）</button></div>
+        <div class="row"><button class="cbtn pink" data-a="resetAll" ${busy ? 'disabled' : ''}>${busy === 'reset' ? '重置中…' : '🔄 全部重置（測試用）'}</button></div>
+        <p class="note">會收回全場大桌上的菜、清除所有手機的任務進度與筆記、大螢幕回到封面、倒數歸零。大家的登入狀態會保留。</p>
       </div>
 
       <div class="panel">
@@ -128,12 +129,7 @@
       const a = b.dataset.a;
       if (a === 'savePin') { pin = document.getElementById('pin').value.trim(); localStorage.setItem(PINKEY, pin); lastErr = ''; render(); return; }
       if (a === 'clearPin') { pin = ''; localStorage.removeItem(PINKEY); render(); return; }
-      if (a === 'clearFound') {
-        if (SYNC.mode === 'firebase' && !pin) { lastErr = '請先輸入主控 PIN'; render(); return; }
-        if (!confirm('確定清除全場上菜紀錄？大螢幕的全場大桌會歸零（大家手機上的個人進度不受影響）。')) return;
-        SYNC.clearFound(pin).then(() => toast('已清除全場上菜紀錄')).catch(e => { lastErr = e.message; render(); });
-        return;
-      }
+      if (a === 'resetAll') { resetAll(); return; }
       act[a]();
     });
     $app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
@@ -157,6 +153,21 @@
       c.textContent = !started ? '--:--' : ms <= 0 ? '時間到！' : SYNC.fmt(ms);
     });
   }, 250);
+
+  // 全部重置：先通知所有手機清掉進度，再收回全場大桌（分兩次，避免還沒收到通知的手機把舊紀錄補送回來）
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function resetAll() {
+    if (SYNC.mode === 'firebase' && !pin) { lastErr = '請先輸入主控 PIN'; render(); return; }
+    if (!confirm('確定全部重置？\n\n・收回全場大桌上的菜\n・清除所有手機的任務進度與筆記\n・大螢幕回到封面、倒數歸零\n\n大家的登入狀態會保留。')) return;
+    busy = 'reset'; render();
+    try {
+      await SYNC.publish({ slide: 0, reveal: false, round: 0, timer: { running: false, remainingMs: 0 }, resetAt: Date.now() }, pin);
+      await sleep(2500); await SYNC.clearFound(pin);
+      await sleep(4000); await SYNC.clearFound(pin);
+      lastErr = ''; toast('已全部重置 ✓');
+    } catch (e) { lastErr = e.message; toast('⚠ ' + e.message); }
+    busy = false; render();
+  }
 
   let found = {};
   function showFound() {
