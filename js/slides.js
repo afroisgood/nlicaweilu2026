@@ -88,10 +88,10 @@ window.buildSlides = function () {
       <div class="vlabel s-vlabel">遊戲規則</div>
       <h1 class="s-title small">找到一位 NPC，就上一道菜！</h1>
       <div style="display:flex;gap:60px;align-items:center;margin-top:40px">
-        <div style="flex:none">${A.table(Object.keys(G.npcs).map((id, i) => ({ npc: npc(id), hidden: i > 2, star: i === 0 })), { size: 520, center: '你的桌' })}</div>
+        <div style="flex:none">${A.table(Object.keys(G.npcs).map((id, i) => ({ npc: npc(id), hidden: i > 2 })), { size: 520, center: '你的桌' })}</div>
         <ol class="big-steps" style="max-width:760px">
           <li>輸入暗號 → 上一道菜<small>每位 NPC 都有一道代表他們的菜</small></li>
-          <li>回答選擇題 → 答對升級招牌菜 ⭐<small>每個人的題目都不一樣，要認真聽</small></li>
+          <li>用一句話記下他的回答<small>每個人的題目都不一樣，情報大公開時分享</small></li>
           <li>兩輪結束 → 打包菜尾<small>把今晚認識的團隊帶回家</small></li>
         </ol>
       </div>`
@@ -125,7 +125,7 @@ window.buildSlides = function () {
         <div style="text-align:center;padding-top:60px">
           <h1 class="s-title small" style="transform:rotate(-3deg);transform-origin:center">${r.name}．${r.theme}｜探索倒數</h1>
           <div class="clock" data-clock style="font-size:300px;margin-top:40px">--:--</div>
-          <div class="big-text" style="font-size:36px;margin-top:30px">看線索找到你的 NPC → 問任務題目 → 拿暗號上菜 → 回答選擇題</div>
+          <div class="big-text" style="font-size:36px;margin-top:30px">看線索找到你的 NPC → 問任務題目 → 拿暗號上菜 → 記下答案</div>
         </div>`
     });
 
@@ -141,7 +141,7 @@ window.buildSlides = function () {
             <div style="flex:1;margin-right:60px">
               <div class="s-kicker" style="color:var(--pink)">總鋪師提問</div>
               <div class="reveal-q">剛剛找到「${esc(n.role)}」的玩家，<br>你們解鎖了什麼情報？</div>
-              <div class="big-text" style="font-size:30px;margin-top:14px;color:#4c3f2f">追問：${esc(n.questions[0].q)}</div>
+              <div class="big-text" style="font-size:30px;margin-top:14px;color:#4c3f2f">追問：${esc(n.questions[0])}</div>
               <div class="reveal-box reveal-target" style="margin-top:26px">
                 <div class="u">${esc(n.unit)}</div>
                 <div style="font-size:32px;font-weight:900;margin-top:6px">🍽 ${esc(n.dish)}</div>

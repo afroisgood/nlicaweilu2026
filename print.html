@@ -111,8 +111,8 @@
             <div>
               <div class="kk">玩家拿到的線索</div>
               <ul>${n.clues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
-              <div class="kk">玩家會問你們（每人分到其中一題）</div>
-              <ol style="margin:1mm 0;padding-left:5mm">${n.questions.map(q => `<li>${esc(q.q)}<br><b>✔ ${esc(q.options[q.answer])}</b></li>`).join('')}</ol>
+              <div class="kk">玩家會問你們（每人分到其中一題，沒有標準答案）</div>
+              <ol style="margin:1mm 0;padding-left:5mm">${n.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ol>
             </div>
           </div>
         </div>
