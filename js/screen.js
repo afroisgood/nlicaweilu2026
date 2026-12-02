@@ -168,7 +168,7 @@
             <div style="flex:1;margin-right:60px">
               <div class="s-kicker" style="color:var(--pink)">總鋪師提問</div>
               <div class="reveal-q">剛剛找到「${esc(n.role)}」的玩家，<br>你們解鎖了什麼情報？</div>
-              <div class="big-text" style="font-size:30px;margin-top:14px;color:#4c3f2f">追問：${esc(n.tasks[1].replace(/^問(他們|她們|他)：/, ''))}</div>
+              <div class="big-text" style="font-size:30px;margin-top:14px;color:#4c3f2f">追問：${esc(n.tasks[1].replace(/^問(他們|她們|他|她)：/, ''))}</div>
               <div class="reveal-box reveal-target hide" style="margin-top:26px">
                 <div class="u">${esc(n.unit)}</div>
                 <div style="font-size:32px;font-weight:900;margin-top:6px">🍽 ${esc(n.dish)}</div>
