@@ -117,7 +117,6 @@
           ${A.zigzag('deco', 'width:200px;left:110px;top:160px')}
           ${A.dash(A.C.purple, 'deco', 'width:14px;left:6px;top:20px;transform:rotate(-40deg)')}
           <h1 class="title" style="font-size:58px">誰是<br>我的 NPC</h1>
-          <p class="sub"><b>12.4 FRI.</b>　豐田大同戲院</p>
         </div>
 
         <div class="card purple" id="loginCard">
