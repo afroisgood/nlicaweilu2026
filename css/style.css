@@ -1,0 +1,248 @@
+/* 地方實踐大圍爐｜主視覺風格：芥末黃底、紫色粗黑標題、墨綠直排標籤、剪紙色塊與孔版顆粒 */
+:root {
+  --yellow: #F8D23C;
+  --purple: #6A3DB0;
+  --dgreen: #1E5B37;
+  --green: #2DA84D;
+  --lime: #A6D04A;
+  --pink: #E5157F;
+  --red: #E8384F;
+  --orange: #F07A21;
+  --blue: #1BA1E2;
+  --black: #1B1414;
+  --cream: #FFFBEF;
+  --radius: 22px;
+  --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--yellow);
+  color: var(--black);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* 孔版印刷顆粒 */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 100;
+  opacity: .22; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .1 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+button, input { font-family: inherit; }
+button { cursor: pointer; }
+
+/* 裝飾圖形 */
+.deco { position: absolute; pointer-events: none; z-index: 0; }
+.deco-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+
+/* 直排墨綠標籤 */
+.vlabel {
+  background: var(--dgreen); color: var(--cream);
+  writing-mode: vertical-rl; font-weight: 900; letter-spacing: .1em;
+  padding: .7em .35em; border-radius: 6px;
+  font-size: 15px; line-height: 1.1;
+}
+
+/* 傾斜紫色大標 */
+.title {
+  color: var(--purple); font-weight: 900; line-height: 1.05;
+  transform: rotate(-6deg); transform-origin: left bottom;
+  letter-spacing: .02em; margin: 0;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 18px 16px 120px; }
+
+/* ===== 手機頁 ===== */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 14px; background: var(--yellow);
+  border-bottom: 3px solid var(--black);
+}
+.topbar .brand { font-weight: 900; color: var(--purple); font-size: 15px; letter-spacing: .05em; }
+.topbar .chip {
+  background: var(--black); color: var(--yellow); border-radius: 999px;
+  padding: 6px 12px; font-weight: 700; font-size: 14px; border: 0;
+}
+
+.hero { position: relative; padding: 36px 6px 10px; min-height: 260px; }
+.hero .title { font-size: 54px; margin-top: 40px; }
+.hero .sub { font-weight: 900; font-size: 18px; margin: 34px 0 0; }
+.hero .sub b { background: var(--black); color: var(--yellow); padding: 2px 8px; border-radius: 4px; }
+
+.card {
+  position: relative; background: var(--cream); border: 3px solid var(--black);
+  border-radius: var(--radius); padding: 18px; margin: 18px 0;
+  box-shadow: 6px 6px 0 var(--black);
+}
+.card h2, .card h3 { margin: 0 0 10px; font-weight: 900; }
+.card h2 { font-size: 22px; color: var(--purple); }
+.card h3 { font-size: 18px; }
+.card p { margin: 6px 0; line-height: 1.6; }
+.card.purple { background: var(--purple); color: var(--cream); }
+.card.purple h2 { color: var(--yellow); }
+.card.green { background: var(--dgreen); color: var(--cream); }
+.card.green h2 { color: var(--yellow); }
+.card.pink { background: var(--pink); color: #fff; }
+.card.pink h2 { color: var(--yellow); }
+
+.tag {
+  display: inline-block; font-weight: 900; font-size: 13px; letter-spacing: .06em;
+  padding: 3px 10px; border-radius: 999px; background: var(--black); color: var(--yellow);
+  margin-bottom: 8px;
+}
+.tag.pink { background: var(--pink); color: #fff; }
+.tag.green { background: var(--dgreen); color: var(--cream); }
+.tag.purple { background: var(--purple); color: var(--cream); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 3px solid var(--black); border-radius: 999px; background: var(--purple); color: #fff;
+  font-weight: 900; font-size: 18px; padding: 12px 22px; box-shadow: 4px 4px 0 var(--black);
+  transition: transform .08s, box-shadow .08s;
+}
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--black); }
+.btn.block { width: 100%; }
+.btn.pink { background: var(--pink); }
+.btn.ghost { background: var(--cream); color: var(--black); }
+.btn.small { font-size: 15px; padding: 8px 14px; }
+
+.team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.team-btn {
+  text-align: left; border: 3px solid var(--black); border-radius: 18px; background: var(--cream);
+  padding: 12px; font-weight: 900; font-size: 16px; box-shadow: 4px 4px 0 var(--black); min-height: 74px;
+}
+.team-btn small { display: block; font-weight: 500; font-size: 12px; margin-top: 4px; color: #5b5146; line-height: 1.4; }
+.team-btn.squad { background: var(--lime); }
+.team-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--black); }
+
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+.steps li { position: relative; padding: 4px 0 10px 44px; line-height: 1.6; }
+.steps li::before {
+  counter-increment: s; content: counter(s);
+  position: absolute; left: 0; top: 2px; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--pink); color: #fff; font-weight: 900; display: grid; place-items: center;
+}
+
+/* 輸入 */
+.code-row { display: flex; gap: 10px; margin-top: 10px; }
+.code-input {
+  flex: 1; min-width: 0; font-size: 28px; font-weight: 900; letter-spacing: .3em; text-align: center;
+  border: 3px solid var(--black); border-radius: 16px; padding: 10px; background: #fff; color: var(--black);
+}
+.code-input:focus { outline: 4px solid var(--pink); }
+.msg { min-height: 1.5em; font-weight: 700; margin-top: 8px; }
+.msg.err { color: var(--red); }
+.msg.ok { color: var(--dgreen); }
+.shake { animation: shake .35s; }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+
+/* 線索 */
+.clues { list-style: none; padding: 0; margin: 10px 0 0; }
+.clues li {
+  display: flex; gap: 10px; align-items: center; padding: 10px 12px; margin: 8px 0;
+  border-radius: 14px; background: var(--yellow); border: 2px solid var(--black); font-weight: 900; font-size: 19px;
+}
+.clues li .n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--black); color: var(--yellow); display: grid; place-items: center; font-size: 14px; }
+.clues li.locked { background: transparent; border-style: dashed; color: #8b7f6c; font-weight: 500; font-size: 15px; }
+.clues li.locked .n { background: #cbbd9c; color: #fff; }
+.clues li.new { animation: pop .5s; }
+@keyframes pop { 0% { transform: scale(.8); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+
+.timer-pill { font-variant-numeric: tabular-nums; font-weight: 900; background: var(--black); color: var(--yellow); border-radius: 999px; padding: 4px 12px; font-size: 15px; }
+
+/* 找到的 NPC */
+.found-head { display: flex; gap: 12px; align-items: center; }
+.found-head .plate { width: 76px; height: 76px; flex: none; }
+.found-head .role { font-size: 24px; font-weight: 900; color: var(--purple); }
+.found-head .unit { font-size: 13px; color: #5b5146; }
+.dishname { font-weight: 900; }
+.tasks { margin: 10px 0; padding: 0; list-style: none; }
+.tasks li { padding: 10px 12px 10px 40px; position: relative; background: #fff; border: 2px solid var(--black); border-radius: 14px; margin: 8px 0; font-weight: 700; line-height: 1.5; }
+.tasks li::before { content: "？"; position: absolute; left: 10px; top: 8px; width: 22px; height: 22px; border-radius: 50%; background: var(--purple); color: #fff; font-size: 13px; display: grid; place-items: center; }
+
+.quiz .opts { display: grid; gap: 8px; margin-top: 8px; }
+.quiz .opt { text-align: left; border: 2px solid var(--black); border-radius: 14px; background: #fff; padding: 10px 12px; font-weight: 700; font-size: 16px; color: var(--black); }
+.quiz .opt.right { background: var(--green); color: #fff; }
+.quiz .opt.wrong { background: var(--red); color: #fff; text-decoration: line-through; }
+.quiz .opt:disabled { opacity: 1; }
+
+.intel dl { margin: 0; }
+.intel dt { font-weight: 900; font-size: 13px; color: var(--pink); margin-top: 10px; letter-spacing: .05em; }
+.intel dd { margin: 2px 0 0; line-height: 1.6; }
+
+/* NPC 模式 */
+.npc-hero { text-align: center; }
+.npc-hero .plate { width: 150px; height: 150px; }
+.npc-hero .role { font-size: 40px; font-weight: 900; color: var(--yellow); margin: 6px 0 0; }
+.big-code {
+  font-size: 64px; font-weight: 900; letter-spacing: .18em; background: var(--yellow); color: var(--black);
+  border: 3px solid var(--black); border-radius: 18px; padding: 6px 0 6px .18em; margin: 12px 0; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 辦桌圓桌 */
+.banquet { position: relative; width: var(--size); height: var(--size); margin: 18px auto 30px; max-width: 100%; aspect-ratio: 1; }
+.banquet .tablecloth {
+  position: absolute; inset: 6%; border-radius: 50%;
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.0) 0 14px, rgba(255,255,255,.18) 14px 16px),
+    radial-gradient(circle at 40% 35%, #f0505f, var(--red) 60%, #c72a3d);
+  border: 4px solid var(--black); box-shadow: 0 8px 0 rgba(0,0,0,.25);
+}
+.banquet .lazy {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 38%; aspect-ratio: 1; border-radius: 50%;
+  background: var(--cream); border: 3px solid var(--black); display: grid; place-items: center; text-align: center;
+  font-weight: 900; color: var(--purple); line-height: 1.15; padding: 6px; font-size: calc(var(--size) / 20);
+}
+.banquet .seat { position: absolute; width: 24%; transform: translate(-50%, -50%); text-align: center; }
+.banquet .seat .plate { width: 100%; height: auto; display: block; }
+.banquet .plate-label {
+  display: inline-block; margin-top: -8px; position: relative;
+  background: var(--black); color: var(--yellow); font-weight: 900; font-size: calc(var(--size) / 30);
+  padding: 2px 6px; border-radius: 6px; white-space: nowrap;
+}
+.banquet .seat.fresh { animation: serve .9s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes serve { 0% { transform: translate(-50%, -260%) rotate(-30deg); opacity: 0; } 100% { transform: translate(-50%, -50%); opacity: 1; } }
+
+.count-line { text-align: center; font-weight: 900; font-size: 18px; }
+.count-line b { color: var(--pink); font-size: 26px; }
+
+/* 菜單／菜尾 */
+.menu-paper {
+  background: #d8343f; color: var(--cream); border: 3px solid var(--black); border-radius: 8px; padding: 16px;
+  box-shadow: 6px 6px 0 var(--black); position: relative;
+}
+.menu-paper h2 { color: var(--yellow); margin: 0 0 6px; font-size: 26px; font-weight: 900; }
+.menu-item { display: flex; gap: 12px; padding: 12px 0; border-top: 2px dashed rgba(255,251,239,.5); align-items: flex-start; }
+.menu-item .plate { width: 64px; height: 64px; flex: none; }
+.menu-item .name { font-weight: 900; font-size: 19px; color: var(--yellow); }
+.menu-item .meta { font-size: 14px; line-height: 1.6; }
+.menu-item.locked .name { color: rgba(255,251,239,.6); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(150%);
+  background: var(--black); color: var(--yellow); font-weight: 900; font-size: 18px; padding: 14px 22px; border-radius: 999px;
+  z-index: 200; transition: transform .3s; box-shadow: 0 6px 0 var(--pink); max-width: 90vw; text-align: center;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+.footer-logos { text-align: center; font-size: 12px; font-weight: 700; color: #4c3f2f; margin: 30px 0 0; line-height: 1.8; }
+.footer-logos b { margin-right: 6px; }
+.linkish { background: none; border: 0; color: #4c3f2f; text-decoration: underline; font-size: 13px; padding: 4px; }
+.center { text-align: center; }
+.muted { color: #6b5e4c; font-size: 14px; }
+.hidden { display: none !important; }
+
+/* ===== 列印用 NPC 駐點卡 ===== */
+@media print {
+  body::before { display: none; }
+  .noprint { display: none !important; }
+}

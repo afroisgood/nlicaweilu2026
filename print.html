@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>列印：NPC 駐點立牌＋暗號卡</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    @page { size: A4 portrait; margin: 0; }
+    body { background: #ddd; }
+    body::before { display: none; }
+    .sheet { width: 210mm; height: 297mm; margin: 10mm auto; background: var(--yellow); position: relative; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; }
+    .half { height: 148.5mm; position: relative; padding: 12mm 14mm; }
+    .top { transform: rotate(180deg); text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .top .plate { width: 62mm; height: 62mm; }
+    .top .role { font-size: 26mm; font-weight: 900; color: var(--purple); line-height: 1.1; }
+    .top .st { background: var(--black); color: var(--yellow); font-weight: 900; font-size: 8mm; padding: 1mm 6mm; border-radius: 99px; margin-top: 3mm; }
+    .fold { position: absolute; left: 0; right: 0; top: 148.5mm; border-top: 1mm dashed var(--black); }
+    .fold span { position: absolute; right: 6mm; top: -5mm; background: var(--yellow); font-size: 3.5mm; font-weight: 700; padding: 0 2mm; }
+    .bottom { background: var(--cream); font-size: 4.2mm; line-height: 1.55; }
+    .bottom h2 { margin: 0; color: var(--purple); font-size: 7mm; }
+    .bottom .code { font-size: 20mm; font-weight: 900; letter-spacing: .15em; line-height: 1; margin: 2mm 0; }
+    .bottom ul { margin: 1mm 0; padding-left: 5mm; }
+    .bottom .row { display: flex; gap: 8mm; }
+    .bottom .row > div { flex: 1; }
+    .k { font-weight: 900; color: var(--pink); }
+    @media print { body { background: none; } .sheet { margin: 0; } }
+    .bar { max-width: 210mm; margin: 10mm auto 0; display: flex; gap: 10px; align-items: center; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div id="defs"></div>
+  <div class="bar noprint">
+    <button class="btn small" onclick="print()">🖨 列印</button>
+    <span>每位 NPC 一張 A4：沿虛線對折成立牌，上半部朝玩家（只寫角色），下半部是 NPC 自己看的暗號與小抄。</span>
+  </div>
+  <div id="sheets"></div>
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script>
+    const G = GAME, A = ART;
+    document.getElementById('defs').innerHTML = A.defs;
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    document.getElementById('sheets').innerHTML = G.rounds.flatMap(r => r.npcs.map(id => {
+      const n = Object.assign({ id }, G.npcs[id]);
+      return `<div class="sheet">
+        <div class="half top">
+          ${A.plate(n)}
+          <div class="role">${esc(n.role)}</div>
+          <div class="st">${r.name}．${esc(n.station)}</div>
+        </div>
+        <div class="fold"><span>沿虛線對折</span></div>
+        <div class="half bottom">
+          <div class="row">
+            <div>
+              <h2>NPC 專用｜${esc(n.role)}</h2>
+              <div>${esc(n.unit)}．${r.name}（${r.theme}）．${esc(n.station)}</div>
+              <div class="k" style="margin-top:3mm">你們的暗號</div>
+              <div class="code">${esc(n.code)}</div>
+              <div>你們這道菜：<b>${esc(n.dish)}</b></div>
+            </div>
+            <div>
+              <div class="k">玩家拿到的線索</div>
+              <ul>${n.clues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+              <div class="k">玩家會問你們</div>
+              <ul>${n.tasks.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+              <div class="k">玩家要回答的情報題</div>
+              <div>${esc(n.quiz.q)}（答案：${esc(n.quiz.options[n.quiz.answer])}）</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    })).join('');
+  </script>
+</body>
+</html>

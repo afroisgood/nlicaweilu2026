@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>大螢幕｜誰是我的 NPC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/screen.css">
+</head>
+<body class="screen">
+  <div id="defs"></div>
+  <div id="viewport"><div id="stage"></div></div>
+  <div id="controls">
+    <button data-act="prev">◀</button>
+    <span id="pageNo"></span>
+    <button data-act="next">▶</button>
+    <button data-act="timer">⏯ 計時</button>
+    <button data-act="reveal">揭曉</button>
+    <button data-act="full">全螢幕</button>
+    <select id="jump"></select>
+  </div>
+  <script src="js/qrcode.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/screen.js"></script>
+</body>
+</html>
