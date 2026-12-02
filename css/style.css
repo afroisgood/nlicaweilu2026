@@ -267,3 +267,22 @@ button { cursor: pointer; }
 .mission-steps li.done { color: #8b7f6c; }
 .mission-steps li.done span:last-child { text-decoration: line-through; }
 .mission-steps li.done .ic { background: var(--green); color: #fff; }
+
+/* 一步一頁 */
+.stepper { display: flex; gap: 4px; margin: 18px 0 4px; }
+.stepper .st { flex: 1; text-align: center; position: relative; }
+.stepper .st span {
+  display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto; border-radius: 50%;
+  background: var(--cream); border: 3px solid var(--black); font-weight: 900; font-size: 15px; position: relative; z-index: 1;
+}
+.stepper .st small { display: block; font-size: 11.5px; font-weight: 700; margin-top: 4px; color: #6b5e4c; }
+.stepper .st::before { content: ""; position: absolute; top: 16px; left: -50%; right: 50%; height: 3px; background: var(--black); }
+.stepper .st:first-child::before { display: none; }
+.stepper .st.done span { background: var(--green); color: #fff; }
+.stepper .st.now span { background: var(--pink); color: #fff; transform: scale(1.15); }
+.stepper .st.now small { color: var(--black); font-weight: 900; }
+.step-card { min-height: 300px; }
+.step-title { font-size: 26px !important; line-height: 1.3; margin: 4px 0 12px !important; }
+.step-nav { display: flex; gap: 10px; margin-top: 6px; }
+.step-nav .btn { flex: 1; font-size: 17px; padding: 14px 10px; }
+.tips { margin: 10px 0 0; padding-left: 20px; line-height: 1.8; color: #4c3f2f; }

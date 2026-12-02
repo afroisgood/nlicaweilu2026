@@ -165,12 +165,44 @@
     </div>`;
   }
 
-  function missionCard(title, steps, cls = '') {
-    return `<div class="card mission ${cls}">
-      <span class="tag pink">${title}</span>
-      <ol class="mission-steps">${steps.map((st, i) => `<li class="${st.state || ''}"><span class="ic">${st.state === 'done' ? '✓' : i + 1}</span><span>${st.text}</span></li>`).join('')}</ol>
-    </div>`;
+  // ---------- 一步一頁的任務流程 ----------
+  const PLAYER_STEPS = ['看線索', '找到 NPC', '輸入暗號', '回答題目', '任務完成'];
+  const NPC_STEPS = ['就位', '等玩家來', '給暗號', '情報大公開'];
+
+  const stepKey = round => `${S.login}:${round.id}`;
+  function playerStep(round) {
+    const p = P(), t = targetOf(S.login, round);
+    const found = !!p.found[t], answered = t in p.quiz;
+    S.steps = S.steps || {};
+    let st = S.steps[stepKey(round)] || 1;
+    if (!found) st = Math.min(st, 3);          // 還沒輸入暗號，最多到第 3 步
+    else if (st < 4) st = 4;                   // 已上菜，直接到答題
+    if (!answered) st = Math.min(st, 4);       // 還沒答題，不能跳到完成
+    return st;
   }
+  function npcStep(round) {
+    S.steps = S.steps || {};
+    return Math.min(Math.max(S.steps[stepKey(round)] || 1, 1), NPC_STEPS.length);
+  }
+  function setStep(round, n) { S.steps = S.steps || {}; S.steps[stepKey(round)] = n; save(); }
+
+  function stepper(labels, cur) {
+    return `<div class="stepper">${labels.map((l, i) => {
+      const n = i + 1, cls = n < cur ? 'done' : n === cur ? 'now' : '';
+      return `<div class="st ${cls}"><span>${n < cur ? '✓' : n}</span><small>${l}</small></div>`;
+    }).join('')}</div>`;
+  }
+
+  function stepPage(round, labels, cur, title, body, nav) {
+    return `${stepper(labels, cur)}
+      <div class="card step-card">
+        <span class="tag pink">${round.name}．步驟 ${cur} / ${labels.length}</span>
+        <h2 class="step-title">${title}</h2>
+        ${body}
+      </div>
+      <div class="step-nav">${nav || ''}</div>`;
+  }
+  const navBtn = (to, text, cls = '') => `<button class="btn ${cls}" data-step="${to}">${text}</button>`;
 
   function overviewCard() {
     const m = me();
@@ -183,36 +215,6 @@
           : `你是 <b>玩家</b>：找到 <b>1 位</b> NPC，問他一個問題`}</p>`;
       }).join('')}
       <p class="muted" style="color:var(--yellow);margin-top:10px">主持人開始每一輪時，這個畫面會自動切換。</p>
-    </div>`;
-  }
-
-  function foundCard(id) {
-    const n = npc(id), p = P();
-    const answered = id in p.quiz, q = questionFor(id);
-    return `<div class="card" id="found-${id}">
-      <span class="tag green">已上菜</span>
-      <div class="found-head">
-        ${A.plate(n, { star: answered && p.quiz[id] === q.answer })}
-        <div>
-          <div class="role">${esc(n.role)}</div>
-          <div class="dishname">🍽 ${esc(n.dish)}</div>
-          <div class="unit">${esc(n.unit)}</div>
-        </div>
-      </div>
-      <div class="quiz" data-quiz="${id}">
-        <h3 style="margin-top:14px">你的任務題目</h3>
-        <p class="ask">${esc(q.q)}</p>
-        <p class="muted" style="margin:0">聽完 NPC 的回答，選出正確答案（只有一次機會）：</p>
-        <div class="opts">
-          ${q.options.map((o, i) => {
-            let cls = '';
-            if (answered) { if (i === q.answer) cls = 'right'; else if (i === p.quiz[id]) cls = 'wrong'; }
-            return `<button class="opt ${cls}" data-i="${i}" ${answered ? 'disabled' : ''}>${esc(o)}</button>`;
-          }).join('')}
-        </div>
-        ${answered ? `<p class="msg ${p.quiz[id] === q.answer ? 'ok' : 'err'}">${p.quiz[id] === q.answer ? '答對了！升級成招牌菜 ⭐' : '差一點！這道菜還是很好吃。'}</p>` : ''}
-      </div>
-      ${intelBlock(n)}
     </div>`;
   }
 
@@ -229,91 +231,112 @@
     </details>`;
   }
 
-  function clueCard(id) {
-    const n = npc(id), q = questionFor(id);
-    return `<div class="card">
-      <span class="tag pink">線索卡：你這輪要找的 NPC</span>
-      <h2>？？？是哪一位 NPC？</h2>
-      <ul class="clues">${n.clues.map((c, k) => `<li><span class="n">${k + 1}</span>${esc(c)}</li>`).join('')}</ul>
-      <h3 style="margin-top:16px">找到他之後，問他：</h3>
-      <p class="ask" style="margin:6px 0">${esc(q.q)}</p>
-      <p class="muted" style="margin:0">輸入暗號後，才會出現選項讓你作答。</p>
-    </div>`;
-  }
-
-  function codeCard() {
-    return `<div class="card" id="codeCard" style="background:var(--lime)">
-      <h2 style="color:var(--black)">輸入 NPC 給的暗號</h2>
-      <p style="font-size:14px">找到 NPC、聽完故事，就跟他們要 4 位數暗號。</p>
-      <div class="code-row">
-        <input class="code-input" id="codeInput" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
-        <button class="btn" id="codeBtn">上菜！</button>
-      </div>
-      <div class="msg" id="codeMsg"></div>
-    </div>`;
+  function tableSection() {
+    const m = me(), dishes = tableDishes();
+    const served = dishes.filter(d => !d.hidden).length, stars = dishes.filter(d => d.star).length;
+    return `<h2 class="title" style="font-size:30px;margin:40px 0 0">我的桌</h2>
+      ${A.table(dishes, { size: Math.min(380, innerWidth - 24), center: `${esc(m.short)}<br><small style="font-size:.7em;color:var(--black)">${served}/${dishes.length} 道</small>` })}
+      <p class="count-line">已上 <b>${served}</b> 道菜${stars ? `，其中 <b>${stars}</b> 道招牌菜 ⭐` : ''}</p>`;
   }
 
   function playerPanel(round) {
     const p = P(), t = targetOf(S.login, round);
     const n = npc(t), q = questionFor(t);
-    const found = !!p.found[t], answered = t in p.quiz;
+    const answered = t in p.quiz;
+    const st = playerStep(round);
     const stations = round.npcs.map(id => G.npcs[id].station).join('、');
-    const out = [missionCard(`${round.name}任務：找到 1 位 NPC`, [
-      { text: `看下面的<b>線索卡</b>，猜猜你要找的是哪一位 NPC（在 ${esc(stations)} 其中一個駐點）`, state: found ? 'done' : 'now' },
-      { text: '走到他的駐點打招呼，問他你的<b>任務題目</b>', state: found ? 'done' : '' },
-      { text: '聊完跟他要 <b>4 位數暗號</b>，輸入後按「上菜！」', state: found ? 'done' : '' },
-      { text: '回答<b>選擇題</b>（只有一次機會，答對升級招牌菜 ⭐）', state: answered ? 'done' : found ? 'now' : '' },
-      { text: '回座位邊吃邊等<b>情報大公開</b>，準備分享你問到的答案', state: answered ? 'now' : '' }
-    ])];
-    if (answered) {
-      out.push(`<div class="card green">
-        <span class="tag pink">🎉 ${round.name}任務完成！</span>
-        <h2>回座位邊吃邊等吧</h2>
-        <p>你問到的情報：<br><b>${esc(q.q)}</b><br>→ ${esc(q.options[q.answer])}</p>
-        <p>情報大公開時，主持人問「找到<b>${esc(n.role)}</b>的玩家」，就舉手分享你問到的答案！</p>
-      </div>`);
+    const L = PLAYER_STEPS;
+
+    if (st === 1) return stepPage(round, L, 1, '看線索，猜猜你要找誰',
+      `<p>這一輪你只要找到 <b>1 位 NPC</b>。他在 <b>${esc(stations)}</b> 其中一個駐點。</p>
+       <ul class="clues">${n.clues.map((c, k) => `<li><span class="n">${k + 1}</span>${esc(c)}</li>`).join('')}</ul>
+       <p class="muted">提示：每個駐點都有立牌，上面寫著 NPC 的角色名稱。</p>`,
+      navBtn(2, '我猜到了，出發！→', 'pink block'));
+
+    if (st === 2) return stepPage(round, L, 2, '走過去，問他這個問題',
+      `<p>找到你猜的 NPC，先打聲招呼、自我介紹，然後問他：</p>
+       <p class="ask">${esc(q.q)}</p>
+       <ul class="tips">
+         <li>仔細聽答案，等一下要用選擇題作答</li>
+         <li>可以多聊聊他們今年做了什麼</li>
+         <li>找錯人也沒關係，NPC 會告訴你該去哪</li>
+       </ul>`,
+      `${navBtn(1, '← 再看一次線索', 'ghost')}${navBtn(3, '問完了，拿到暗號 →', 'pink')}`);
+
+    if (st === 3) return stepPage(round, L, 3, '輸入 NPC 給的暗號',
+      `<p>聊完之後，跟 NPC 要 <b>4 位數暗號</b>，輸入後按「上菜！」。</p>
+       <div id="codeCard">
+         <div class="code-row">
+           <input class="code-input" id="codeInput" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+           <button class="btn" id="codeBtn">上菜！</button>
+         </div>
+         <div class="msg" id="codeMsg"></div>
+       </div>`,
+      navBtn(2, '← 上一步', 'ghost'));
+
+    if (st === 4) {
+      const chosen = p.quiz[t];
+      return stepPage(round, L, 4, '回答你問到的題目',
+        `<div class="found-head" style="margin-bottom:10px">
+           ${A.plate(n, { star: answered && chosen === q.answer })}
+           <div><div class="muted">你找到的是</div><div class="role">${esc(n.role)}</div>
+           <div class="unit">${esc(n.unit)}｜🍽 ${esc(n.dish)}</div></div>
+         </div>
+         <div class="quiz" data-quiz="${t}">
+           <p class="ask">${esc(q.q)}</p>
+           <p class="muted" style="margin:0">選出 NPC 告訴你的答案（只有一次機會）：</p>
+           <div class="opts">${q.options.map((o, i) => {
+             let cls = '';
+             if (answered) { if (i === q.answer) cls = 'right'; else if (i === chosen) cls = 'wrong'; }
+             return `<button class="opt ${cls}" data-i="${i}" ${answered ? 'disabled' : ''}>${esc(o)}</button>`;
+           }).join('')}</div>
+           ${answered ? `<p class="msg ${chosen === q.answer ? 'ok' : 'err'}">${chosen === q.answer ? '答對了！升級成招牌菜 ⭐' : '差一點！這道菜還是很好吃。'}</p>` : ''}
+         </div>`,
+        answered ? navBtn(5, '下一步 →', 'pink block') : '');
     }
-    if (found) out.push(foundCard(t));
-    else out.push(clueCard(t), codeCard());
-    return out.join('');
+
+    return stepPage(round, L, 5, `🎉 ${round.name}任務完成！`,
+      `<p>回座位邊吃邊等<b>情報大公開</b>。主持人問「找到<b>${esc(n.role)}</b>的玩家」時，就舉手分享你問到的情報：</p>
+       <p class="ask">${esc(q.q)}<br>→ ${esc(q.options[q.answer])}</p>
+       ${intelBlock(n)}
+       ${tableSection()}
+       <div class="center" style="margin-top:14px"><button class="btn pink" id="toMenu">📜 看菜單．打包菜尾</button></div>`,
+      navBtn(4, '← 看我的答題', 'ghost'));
   }
 
-  function npcPanel() {
-    const n = npc(me().id);
-    const mates = matesOf(n.id).length;
-    return `
-      ${missionCard('這一輪你們是 NPC', [
-        { text: `到 <b>${esc(n.station)}</b> 就位，把 NPC 立牌朝外擺好`, state: 'now' },
-        { text: `大約有 <b>${mates} 位</b>玩家會來找你們，每人會問一個問題（題目和答案在下面）` },
-        { text: `聊完把暗號 <b>${esc(n.code)}</b> 告訴對方` },
-        { text: '情報大公開時，主持人可能會請你們補充說明' }
-      ])}
-      <div class="card green npc-hero">
-        <span class="tag pink">這一輪，你們是 NPC！</span>
-        <div>${A.plate(n)}</div>
-        <div class="role">${esc(n.role)}</div>
-        <p>你們這道菜：<b>${esc(n.dish)}</b>（${esc(n.dishNote)}）</p>
-        <p><span class="tag" style="font-size:16px">請到 ${esc(n.station)} 就位</span></p>
-      </div>
-      <div class="card">
-        <h2>你們的暗號</h2>
-        <div class="big-code">${esc(n.code)}</div>
-        <p>玩家找到你們、聊完天之後，就把這組暗號告訴他們。</p>
-      </div>
-      <div class="card">
-        <h2>玩家拿到的線索</h2>
-        <ul class="clues">${n.clues.map((c, i) => `<li><span class="n">${i + 1}</span>${esc(c)}</li>`).join('')}</ul>
-      </div>
-      <div class="card">
-        <h2>玩家會問你們</h2>
-        <p class="muted">每位玩家會分到下面其中一題，聊天時記得讓他們聽到答案（✔ 是正確答案）：</p>
-        <ul class="tasks">${n.questions.map(q => `<li>${esc(q.q)}<br><span style="color:var(--dgreen)">✔ ${esc(q.options[q.answer])}</span></li>`).join('')}</ul>
-      </div>
-      <div class="card">
-        <h2>你們的小抄</h2>
-        <p class="muted">整理自報名表與官網，可以照著分享，也歡迎說更多！</p>
-        ${intelBlock(n, true)}
-      </div>`;
+  function npcPanel(round) {
+    const n = npc(me().id), mates = matesOf(n.id).length;
+    const st = npcStep(round), L = NPC_STEPS;
+
+    if (st === 1) return stepPage(round, L, 1, '這一輪，你們是 NPC！',
+      `<div class="npc-hero" style="text-align:center">
+         <div>${A.plate(n)}</div>
+         <div class="role" style="color:var(--purple)">${esc(n.role)}</div>
+         <p>你們這道菜：<b>${esc(n.dish)}</b></p>
+         <p><span class="tag" style="font-size:18px">請到 ${esc(n.station)} 就位</span></p>
+       </div>
+       <p>把 NPC 立牌朝外擺好，玩家會看線索來找你們。</p>`,
+      navBtn(2, '就位了 →', 'pink block'));
+
+    if (st === 2) return stepPage(round, L, 2, '等玩家來，回答他們的問題',
+      `<p>大約有 <b>${mates} 位</b>玩家會來找你們。每個人會問下面其中一題，聊天時記得讓他們聽到答案：</p>
+       <ul class="tasks">${n.questions.map(q => `<li>${esc(q.q)}<br><span style="color:var(--dgreen)">✔ ${esc(q.options[q.answer])}</span></li>`).join('')}</ul>
+       <details style="margin-top:10px"><summary style="font-weight:900">玩家拿到的線索</summary>
+         <ul class="clues">${n.clues.map((c, i) => `<li><span class="n">${i + 1}</span>${esc(c)}</li>`).join('')}</ul></details>
+       <details style="margin-top:10px"><summary style="font-weight:900">你們的小抄（報名表內容）</summary>${intelBlock(n, true)}</details>`,
+      `${navBtn(1, '← 上一步', 'ghost')}${navBtn(3, '下一步 →', 'pink')}`);
+
+    if (st === 3) return stepPage(round, L, 3, '聊完，把暗號告訴玩家',
+      `<div class="big-code">${esc(n.code)}</div>
+       <p>玩家輸入暗號後，才能回答他的題目。可以直接把這個畫面給他看。</p>`,
+      `${navBtn(2, '← 看題目', 'ghost')}${navBtn(4, '下一步 →', 'pink')}`);
+
+    return stepPage(round, L, 4, '情報大公開',
+      `<p>探索時間結束後，主持人會請找到你們的玩家分享情報，也可能請你們補充說明。</p>
+       ${intelBlock(n, true)}
+       ${tableSection()}
+       <div class="center" style="margin-top:14px"><button class="btn pink" id="toMenu">📜 看菜單．打包菜尾</button></div>`,
+      navBtn(3, '← 看暗號', 'ghost'));
   }
 
   function renderHome() {
@@ -323,8 +346,8 @@
     const npcMode = isNpcIn(round);
     const parts = [topbar(), '<div class="wrap">'];
 
-    parts.push(`<div class="hero" style="min-height:150px;padding-top:14px">
-      <h1 class="title" style="font-size:${m.short.length > 6 ? 34 : 44}px;margin-top:26px">${esc(m.type === 'unit' ? m.name : m.name)}</h1>
+    parts.push(`<div class="hero" style="min-height:110px;padding-top:6px">
+      <h1 class="title" style="font-size:${m.short.length > 6 ? 32 : 40}px;margin-top:22px">${esc(m.name)}</h1>
     </div>`);
     if (!live) parts.push(overviewCard());
 
@@ -336,17 +359,8 @@
       <p class="muted center" style="margin:10px 0 0">${live ? `主持人目前在：<b>${live.name}</b>` : '遊戲還沒開始，先看看你的任務！'}　${timerHtml()}</p>
     </div>`);
 
-    parts.push(npcMode ? npcPanel() : playerPanel(round));
-
-    const dishes = tableDishes();
-    const served = dishes.filter(d => !d.hidden).length;
-    const stars = dishes.filter(d => d.star).length;
-    parts.push(`<h2 class="title" style="font-size:30px;margin:40px 0 0">我的桌</h2>
-      ${A.table(dishes, { size: Math.min(380, innerWidth - 24), center: `${esc(m.short)}<br><small style="font-size:.7em;color:var(--black)">${served}/${dishes.length} 道</small>` })}
-      <p class="count-line">已上 <b>${served}</b> 道菜${stars ? `，其中 <b>${stars}</b> 道招牌菜 ⭐` : ''}</p>
-      <div class="center" style="margin-top:14px"><button class="btn pink" id="toMenu">📜 看菜單．打包菜尾</button></div>
-      ${footer()}
-    </div>`);
+    parts.push(npcMode ? npcPanel(round) : playerPanel(round));
+    parts.push(`${footer()}</div>`);
     $app.innerHTML = parts.join('');
     bindHome();
     freshDish = null;
@@ -361,8 +375,12 @@
 
   function bindHome() {
     bindWho();
-    document.getElementById('toMenu').onclick = () => { S.view = 'menu'; save(); render(); scrollTo(0, 0); };
+    const tm = document.getElementById('toMenu');
+    if (tm) tm.onclick = () => { S.view = 'menu'; save(); render(); scrollTo(0, 0); };
     document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = +b.dataset.tab; save(); render(); });
+    document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
+      setStep(activeRound(), +b.dataset.step); render(); scrollTo(0, 0);
+    });
     const codeBtn = document.getElementById('codeBtn');
     if (codeBtn) {
       const go = () => submitCode(document.getElementById('codeInput').value.replace(/\D/g, ''));
@@ -372,10 +390,11 @@
     document.querySelectorAll('[data-quiz]').forEach(box => {
       box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
         const id = box.dataset.quiz;
+        if (id in P().quiz) return;
         P().quiz[id] = +b.dataset.i; save();
         const ok = +b.dataset.i === questionFor(id).answer;
-        toast(ok ? `招牌菜！${G.npcs[id].dish} ⭐` : '答錯了，沒關係，菜還是在桌上！');
-        const y = scrollY; render(); scrollTo(0, y);
+        toast(ok ? `答對了！招牌菜 ${G.npcs[id].dish} ⭐` : '答錯了，沒關係，菜還是在桌上！');
+        render();
       });
     });
   }
@@ -393,16 +412,14 @@
     if (P().found[id]) return fail(`「${G.npcs[id].dish}」已經上過桌了！`);
     const r = G.rounds.find(x => x.npcs.includes(id));
     if (targetOf(S.login, r) !== id) {
-      return fail(r.id === activeRound().id ? '這位不是你這輪要找的 NPC，再看看線索卡！' : `這位 NPC 是${r.name}的，到時候再找他！`);
+      return fail(r.id === activeRound().id ? '這位不是你這輪要找的 NPC，回上一步再看看線索！' : `這位 NPC 是${r.name}的，到時候再找他！`);
     }
     P().found[id] = { t: Date.now() };
-    if (r && r.id !== activeRound().id) S.tab = r.id;
-    save();
+    S.tab = r.id;
+    setStep(r, 4);
     freshDish = id;
     toast(`上菜！${G.npcs[id].dish} 🍽`);
-    render();
-    const el = document.getElementById('found-' + id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    render(); scrollTo(0, 0);
   }
 
   // ---------- 菜單／菜尾 ----------
