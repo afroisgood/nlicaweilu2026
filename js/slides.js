@@ -99,19 +99,13 @@ window.buildSlides = function () {
 
   G.rounds.forEach(r => {
     const order = [...r.npcs].sort((a, b) => G.npcs[a].station.localeCompare(G.npcs[b].station));
-    const unitOrder = [...r.npcs].sort((a, b) => G.npcs[b].code.localeCompare(G.npcs[a].code));
-    const players = G.units.filter(u => !r.npcs.includes(u.id)).map(u => u.short);
 
     S.push({
       label: `${r.name}：部署`, round: r.id, html: () => `
         ${deco()}
         <div class="vlabel s-vlabel">${r.name}</div>
         <h1 class="s-title mid">${r.name}．${r.theme}！</h1>
-        <div class="big-text" style="font-size:32px;margin-top:50px">
-          NPC 請就位：${unitOrder.map(id => `<span class="tag" style="font-size:28px;margin:0 6px">${esc(unitShort(id))}</span>`).join('')}
-        </div>
-        <div class="big-text" style="font-size:26px;margin-top:6px;color:#4c3f2f">玩家：${esc(players.join('、'))}＋所有旅人</div>
-        <div class="grid" style="grid-template-columns:repeat(${order.length},1fr);margin-top:30px;margin-right:60px">
+        <div class="grid" style="grid-template-columns:repeat(${order.length},1fr);margin-top:90px;margin-right:60px">
           ${order.map(id => { const n = npc(id); return `<div class="role-card">${A.plate(n)}<div class="r">${esc(n.role)}</div><div class="st">${esc(n.station)}</div></div>`; }).join('')}
         </div>`
     });
