@@ -73,7 +73,7 @@ window.buildSlides = function () {
       <div class="vlabel s-vlabel">遊戲規則</div>
       <h1 class="s-title small">誰是我的 NPC？</h1>
       <ol class="big-steps" style="margin-top:60px;max-width:1250px">
-        <li>共 ${G.rounds.length} 輪，每輪 ${G.rounds.map(r => r.npcs.length).join('～')} 個單位當 <span style="color:var(--pink)">NPC</span>，守在駐點等人來找
+        <li>共 ${G.rounds.length} 輪，每輪 ${[...new Set(G.rounds.map(r => r.npcs.length))].sort((x, y) => x - y).join('～')} 個單位當 <span style="color:var(--pink)">NPC</span>，守在駐點等人來找
           <small>手機會自動告訴你：這一輪你是 NPC 還是玩家</small></li>
         <li>其他人當玩家，每輪只要找到 <span style="color:var(--pink)">1 位 NPC</span>
           <small>手機上有線索卡，看關鍵字猜猜你要找的是誰</small></li>
