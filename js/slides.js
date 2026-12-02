@@ -66,16 +66,6 @@ window.buildSlides = function () {
       </div>`
   });
 
-  G.units.forEach((u, i) => S.push({
-    label: `單位介紹：${u.short}`, round: 0, html: () => `
-      ${deco()}
-      <div class="vlabel s-vlabel">與會單位介紹 ${i + 1}/${G.units.length}</div>
-      <div style="position:absolute;left:110px;top:260px;right:200px">
-        <h1 class="s-title mid">${esc(u.name)}</h1>
-        <div class="big-text" style="margin-top:110px;max-width:1150px">${esc(G.npcs[u.id].intro)}</div>
-        <div class="big-text" style="margin-top:20px;font-size:32px;color:#4c3f2f">${u.members} 位夥伴入席</div>
-      </div>`
-  }));
 
   S.push({
     label: '規則 1', round: 0, html: () => `
