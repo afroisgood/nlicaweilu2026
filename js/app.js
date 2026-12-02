@@ -113,10 +113,10 @@
     $app.innerHTML = `
       <div class="wrap">
         <div class="hero">
-          <div class="vlabel" style="position:absolute;right:0;top:0">地方實踐大圍爐</div>
+          <div class="vlabel big" style="position:absolute;right:0;top:0">地方實踐大圍爐</div>
           ${A.zigzag('deco', 'width:200px;left:110px;top:160px')}
           ${A.dash(A.C.purple, 'deco', 'width:14px;left:6px;top:20px;transform:rotate(-40deg)')}
-          <h1 class="title" style="font-size:58px">誰是<br>我的 NPC</h1>
+          <h1 class="title" style="font-size:min(58px,14vw)">誰是<br>我的 NPC</h1>
         </div>
 
         <div class="card purple" id="loginCard">
