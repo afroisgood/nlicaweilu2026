@@ -294,7 +294,7 @@
     const served = dishes.filter(d => !d.hidden).length;
     const stars = dishes.filter(d => d.star).length;
     parts.push(`<h2 class="title" style="font-size:30px;margin:40px 0 0">我們這桌</h2>
-      ${A.table(dishes, { size: Math.min(380, innerWidth - 24), center: `${esc(team().short)}<br><small style="font-size:.7em;color:var(--black)">${served}/7 道</small>` })}
+      ${A.table(dishes, { size: Math.min(380, innerWidth - 24), center: `${esc(team().short)}<br><small style="font-size:.7em;color:var(--black)">${served}/${dishes.length} 道</small>` })}
       <p class="count-line">已上 <b>${served}</b> 道菜${stars ? `，其中 <b>${stars}</b> 道招牌菜 ⭐` : ''}</p>
       <div class="center" style="margin-top:14px"><button class="btn pink" id="toMenu">📜 看菜單．打包菜尾</button></div>
       ${footer()}
@@ -403,7 +403,7 @@
               🤝 想合作：${esc(n.intel.partner)}</div></div></div>`;
           }).join('')}
         </div>
-        <p class="count-line" style="margin-top:24px">共上 <b>${dishes.filter(d => !d.hidden).length}</b> / 7 道菜．招牌菜 <b>${dishes.filter(d => d.star).length}</b> 道</p>
+        <p class="count-line" style="margin-top:24px">共上 <b>${dishes.filter(d => !d.hidden).length}</b> / ${dishes.length} 道菜．招牌菜 <b>${dishes.filter(d => d.star).length}</b> 道</p>
         <h2 class="title" style="font-size:34px;margin:40px 0 10px;text-align:center;transform:rotate(-3deg)">今年辛苦了，乾杯！</h2>
         ${footer()}
       </div>`;

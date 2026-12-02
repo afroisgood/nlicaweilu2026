@@ -11,28 +11,27 @@ window.GAME = {
   rounds: [
     {
       id: 1, name: '第一輪', theme: '開桌', password: '168', passwordHint: '一路發',
-      npcs: ['ganana', 'nushi', 'xiulin', 'fern'],
+      npcs: ['nushi', 'xiulin', 'fern'],
       // 玩家隊伍：[主線目標, 支線目標]
       targets: {
-        tea: ['ganana', 'xiulin'],
-        vitality: ['nushi', 'fern'],
-        bando: ['xiulin', 'ganana'],
-        s1: ['fern', 'nushi'],
-        s2: ['ganana', 'nushi'],
-        s3: ['xiulin', 'fern']
+        tea: ['nushi', 'xiulin'],
+        vitality: ['xiulin', 'fern'],
+        bando: ['fern', 'nushi'],
+        s1: ['nushi', 'fern'],
+        s2: ['xiulin', 'nushi'],
+        s3: ['fern', 'xiulin']
       }
     },
     {
       id: 2, name: '第二輪', theme: '壓軸', password: '888', passwordHint: '發發發',
       npcs: ['tea', 'vitality', 'bando'],
       targets: {
-        ganana: ['tea', 'vitality'],
         nushi: ['vitality', 'bando'],
         xiulin: ['bando', 'tea'],
-        fern: ['tea', 'bando'],
+        fern: ['tea', 'vitality'],
         s1: ['vitality', 'tea'],
         s2: ['bando', 'vitality'],
-        s3: ['vitality', 'bando']
+        s3: ['tea', 'bando']
       }
     }
   ],
@@ -43,7 +42,6 @@ window.GAME = {
 
   // 入席隊伍
   teams: [
-    { id: 'ganana', name: '迦納納部落發展協會', short: '迦納納', members: 1 },
     { id: 'nushi', name: '女仕女事工坊', short: '女仕女事', members: 3 },
     { id: 'xiulin', name: '秀林鄉部落交流協會', short: '秀林', members: 1 },
     { id: 'fern', name: '蕨境有光藝文工作室', short: '蕨境有光', members: 1 },
@@ -57,28 +55,11 @@ window.GAME = {
 
   // NPC（每個地方團隊）
   npcs: {
-    ganana: {
-      unit: '花蓮縣瑞穗鄉迦納納部落發展協會',
-      role: '巡山員', dish: '古道山珍拼盤', dishNote: '辦桌第一道：冷盤',
-      art: 'mountain', color: 'green',
-      code: '4718', station: '駐點 A',
-      clues: ['走在祖先走過的路上', '森林裡的巡邏隊', '全國八個分署，只選出一個'],
-      tasks: ['問他們：拿到全國特優，背後最關鍵的一件事是什麼？', '問他們：「評鑑爹斯」到底有多累？'],
-      quiz: { q: '他們從哪一年開始，以部落古道為主軸展開行動？', options: ['105 年', '108 年', '110 年', '113 年'], answer: 2 },
-      intel: {
-        summary: '110 年起，部落世代以古道為主軸，一起做古道周邊生態調查、森林巡護、文化調查與文化導覽。',
-        proud: '榮獲林保署社區林業計畫評鑑「全國特優」——全國八個分署，各只取一個單位！',
-        pain: '評鑑爹斯。',
-        partner: '牛犁或 BTS',
-        contact: '粉專架設中'
-      },
-      intro: '以部落古道為主軸，世代一起守護山林與文化。'
-    },
     nushi: {
       unit: '女仕女事工坊',
       role: '染織師', dish: '草木五彩什錦', dishNote: '草木染出來的顏色',
       art: 'cloth', color: 'pink',
-      code: '2586', station: '駐點 B',
+      code: '2586', station: '駐點 A',
       clues: ['草木的顏色', '讓地方媽媽有工作', '書本也會穿外套'],
       tasks: ['問她們：怎麼替地方媽媽創造工作機會？', '問她們：傳統工藝要怎麼一代一代傳下去？'],
       quiz: { q: '女仕女事的織品，顏色是怎麼來的？', options: ['草木染', '化學染料', '數位印刷', '手繪上色'], answer: 0 },
@@ -96,7 +77,7 @@ window.GAME = {
       unit: '花蓮縣秀林鄉部落交流協會',
       role: '木匠', dish: '柳杉木桶米糕', dishNote: '台灣柳杉蒸出來的',
       art: 'wood', color: 'orange',
-      code: '3942', station: '駐點 C',
+      code: '3942', station: '駐點 B',
       clues: ['會唱歌的木頭', '台灣自己種的樹', '把木頭帶進樂齡中心'],
       tasks: ['問他：國產材跟進口木頭差在哪裡？', '問他：在花蓮市集擺攤沒賣掉的那天，發生了什麼事？'],
       quiz: { q: '他們用台灣柳杉做出了什麼？', options: ['筷子', '藍芽小音箱', '木椅', '鉛筆'], answer: 1 },
@@ -114,7 +95,7 @@ window.GAME = {
       unit: '蕨境有光藝文工作室',
       role: '植物煉金師', dish: '涼拌過貓', dishNote: '過貓就是一種蕨',
       art: 'fern', color: 'blue',
-      code: '5167', station: '駐點 D',
+      code: '5167', station: '駐點 C',
       clues: ['用陽光印出來的照片', '一種比恐龍還古老的植物', '藍色的花蓮圖像'],
       tasks: ['問他：藍曬是怎麼用陽光把圖像印出來的？', '問他：串連地方協會的時候，最常遇到什麼事？'],
       quiz: { q: '他們用哪一種技法「採集」花蓮的地方圖像？', options: ['版畫', '水彩', '藍曬', '刺繡'], answer: 2 },
