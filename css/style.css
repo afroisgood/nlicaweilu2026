@@ -246,3 +246,13 @@ button { cursor: pointer; }
   body::before { display: none; }
   .noprint { display: none !important; }
 }
+
+/* 輪次分頁 */
+.row-tabs { display: flex; gap: 8px; }
+.tab-btn {
+  flex: 1; border: 3px solid var(--black); border-radius: 14px; background: var(--cream); color: var(--black);
+  font-weight: 900; font-size: 16px; padding: 10px 6px; line-height: 1.3;
+}
+.tab-btn small { display: block; font-size: 12px; font-weight: 700; color: #6b5e4c; }
+.tab-btn.on { background: var(--purple); color: #fff; box-shadow: 3px 3px 0 var(--black); }
+.tab-btn.on small { color: var(--yellow); }

@@ -1,5 +1,5 @@
 /* 地方實踐大圍爐｜誰是我的 NPC — 遊戲資料
- * 內容整理自報名表；要修改文字、暗號、駐點，只需要改這個檔案。
+ * 內容整理自報名表；要修改文字、登入密碼、暗號、駐點，只需要改這個檔案。
  */
 window.GAME = {
   title: '地方實踐大圍爐',
@@ -7,50 +7,37 @@ window.GAME = {
   date: '12.4 FRI. 18:30–20:40',
   venue: '豐田大同戲院',
 
-  // 每輪設定：回合密碼由大螢幕公布，玩家輸入後解鎖該輪
+  // 兩輪：每輪 3 個單位當 NPC，其他單位與所有個人當玩家
   rounds: [
-    {
-      id: 1, name: '第一輪', theme: '開桌', password: '168', passwordHint: '一路發',
-      npcs: ['nushi', 'xiulin', 'fern'],
-      // 玩家隊伍：[主線目標, 支線目標]
-      targets: {
-        tea: ['nushi', 'xiulin'],
-        vitality: ['xiulin', 'fern'],
-        bando: ['fern', 'nushi'],
-        s1: ['nushi', 'fern'],
-        s2: ['xiulin', 'nushi'],
-        s3: ['fern', 'xiulin']
-      }
-    },
-    {
-      id: 2, name: '第二輪', theme: '壓軸', password: '888', passwordHint: '發發發',
-      npcs: ['tea', 'vitality', 'bando'],
-      targets: {
-        nushi: ['vitality', 'bando'],
-        xiulin: ['bando', 'tea'],
-        fern: ['tea', 'vitality'],
-        s1: ['vitality', 'tea'],
-        s2: ['bando', 'vitality'],
-        s3: ['tea', 'bando']
-      }
-    }
+    { id: 1, name: '第一輪', theme: '開桌', npcs: ['nushi', 'xiulin', 'fern'] },
+    { id: 2, name: '第二輪', theme: '壓軸', npcs: ['tea', 'vitality', 'bando'] }
   ],
 
-  // 探索時間（分鐘）與線索解鎖時間點（解鎖該輪後經過的分鐘數）
+  // 每輪探索時間（分鐘），主控台的倒數預設值
   exploreMinutes: 12,
-  clueUnlockAt: [0, 4, 8],
 
-  // 入席隊伍
-  teams: [
-    { id: 'nushi', name: '女仕女事工坊', short: '女仕女事', members: 3 },
-    { id: 'xiulin', name: '秀林鄉部落交流協會', short: '秀林', members: 1 },
-    { id: 'fern', name: '蕨境有光藝文工作室', short: '蕨境有光', members: 1 },
-    { id: 'tea', name: '舞鶴茶韻．族群共生', short: '舞鶴茶韻', members: 2 },
-    { id: 'vitality', name: '活力班', short: '活力班', members: 2 },
-    { id: 'bando', name: '伴多 bando Studio', short: '伴多', members: 3 },
-    { id: 's1', name: '散客一桌', short: '散客一桌', squad: true, roster: ['宋淑O', '張O', '林宜O'] },
-    { id: 's2', name: '散客二桌', short: '散客二桌', squad: true, roster: ['卓O', '楊培O', '范新O'] },
-    { id: 's3', name: '散客三桌', short: '散客三桌', squad: true, roster: ['林庭O', '黃映O', '楊庭O', '葉士O'] }
+  // 單位：紙本登入密碼（同單位的人共用一組）
+  units: [
+    { id: 'nushi', name: '女仕女事工坊', short: '女仕女事', members: 3, login: 'MF46' },
+    { id: 'xiulin', name: '秀林鄉部落交流協會', short: '秀林', members: 1, login: 'SZ75' },
+    { id: 'fern', name: '蕨境有光藝文工作室', short: '蕨境有光', members: 1, login: 'ZN57' },
+    { id: 'tea', name: '舞鶴茶韻．族群共生', short: '舞鶴茶韻', members: 2, login: 'TJ46' },
+    { id: 'vitality', name: '活力班', short: '活力班', members: 2, login: 'VA68' },
+    { id: 'bando', name: '伴多 bando Studio', short: '伴多', members: 3, login: 'DB47' }
+  ],
+
+  // 個人報名者：每人一組紙本登入密碼（網頁上只放遮蔽過的名字）
+  people: [
+    { id: 'p01', name: '宋淑O', login: 'CB22' },
+    { id: 'p02', name: '張O', login: 'JE52' },
+    { id: 'p03', name: '林宜O', login: 'MT33' },
+    { id: 'p04', name: '卓O', login: 'ND87' },
+    { id: 'p05', name: '楊培O', login: 'UU68' },
+    { id: 'p06', name: '范新O', login: 'UW69' },
+    { id: 'p07', name: '林庭O', login: 'WJ94' },
+    { id: 'p08', name: '黃映O', login: 'XN32' },
+    { id: 'p09', name: '楊庭O', login: 'YM22' },
+    { id: 'p10', name: '葉士O', login: 'ZF73' }
   ],
 
   // NPC（每個地方團隊）
@@ -111,7 +98,7 @@ window.GAME = {
       intro: '根植花蓮光復，以台灣原生蕨類為靈感——像蕨一樣，在幽暗中找到光。'
     },
     tea: {
-      unit: '舞鶴茶韻．族群共生｜瑞穗族群茶飲食文化記憶調查計畫',
+      unit: '舞鶴茶韻．族群共生',
       role: '茶的記錄者', dish: '蜜香紅茶燻雞', dishNote: '舞鶴蜜香紅茶入菜',
       art: 'tea', color: 'red',
       code: '6253', station: '駐點 A',

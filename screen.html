@@ -14,17 +14,16 @@
   <div id="defs"></div>
   <div id="viewport"><div id="stage"></div></div>
   <div id="controls">
-    <button data-act="prev">◀</button>
+    <span class="status-dot" id="status" data-s="connecting"></span>
     <span id="pageNo"></span>
-    <button data-act="next">▶</button>
-    <button data-act="timer">⏯ 計時</button>
-    <button data-act="reveal">揭曉</button>
-    <button data-act="full">全螢幕</button>
-    <select id="jump"></select>
+    <button id="fullBtn">全螢幕</button>
   </div>
   <script src="js/qrcode.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sync.js"></script>
   <script src="js/data.js"></script>
   <script src="js/art.js"></script>
+  <script src="js/slides.js"></script>
   <script src="js/screen.js"></script>
 </body>
 </html>

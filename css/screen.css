@@ -65,3 +65,12 @@ body.screen { overflow: hidden; background: var(--yellow); height: 100vh; }
 #controls:hover { opacity: 1; }
 #controls button, #controls select { background: var(--yellow); border: 0; border-radius: 999px; padding: 6px 12px; font-weight: 900; font-size: 14px; }
 #controls span { color: var(--yellow); font-weight: 900; font-size: 14px; min-width: 54px; text-align: center; }
+
+.status-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #999; min-width: 0 !important; }
+.status-dot[data-s="online"] { background: #3ad06b; }
+.status-dot[data-s="local"] { background: var(--blue); }
+.status-dot[data-s="offline"], .status-dot[data-s="denied"] { background: var(--red); }
+.mini-clock {
+  position: absolute; right: 30px; top: 24px; z-index: 50; background: var(--black); color: var(--yellow);
+  font-weight: 900; font-size: 44px; padding: 6px 24px; border-radius: 999px; font-variant-numeric: tabular-nums;
+}

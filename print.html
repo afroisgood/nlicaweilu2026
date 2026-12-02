@@ -3,14 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>列印：NPC 駐點立牌＋暗號卡</title>
+  <meta name="robots" content="noindex">
+  <title>列印：紙本密碼＋NPC 駐點立牌</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <style>
     @page { size: A4 portrait; margin: 0; }
     body { background: #ddd; }
     body::before { display: none; }
-    .sheet { width: 210mm; height: 297mm; margin: 10mm auto; background: var(--yellow); position: relative; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; }
+    .sheet { width: 210mm; height: 297mm; margin: 10mm auto; background: #fff; position: relative; overflow: hidden; page-break-after: always; }
+    @media print { body { background: none; } .sheet { margin: 0; } }
+    .bar { max-width: 210mm; margin: 10mm auto 0; font-weight: 700; line-height: 1.7; }
+    .bar h2 { margin: 0 0 4px; }
+
+    /* 密碼紙條：一頁 2 欄 × 4 列 */
+    .slips { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); height: 100%; }
+    .slip { border: .3mm dashed #999; padding: 6mm 7mm; display: flex; gap: 5mm; align-items: center; background: var(--yellow); position: relative; }
+    .slip .qr svg { width: 34mm; height: 34mm; display: block; background: #fff; }
+    .slip .t { font-size: 3.6mm; font-weight: 900; color: var(--purple); letter-spacing: .05em; }
+    .slip .who { font-size: 5.6mm; font-weight: 900; margin: 1.5mm 0; line-height: 1.25; outline: none; }
+    .slip .who:focus { background: #fff8; }
+    .slip .k { font-size: 3.2mm; font-weight: 700; }
+    .slip .code { font-size: 11mm; font-weight: 900; letter-spacing: .12em; line-height: 1.1; }
+    .slip .hint { font-size: 2.8mm; color: #4c3f2f; margin-top: 1mm; }
+    .slip .kind { position: absolute; right: 4mm; top: 3mm; font-size: 2.8mm; font-weight: 900; background: var(--black); color: var(--yellow); padding: .5mm 2mm; border-radius: 9mm; }
+
+    /* NPC 立牌 */
+    .card-sheet { background: var(--yellow); display: flex; flex-direction: column; }
     .half { height: 148.5mm; position: relative; padding: 12mm 14mm; }
     .top { transform: rotate(180deg); text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .top .plate { width: 62mm; height: 62mm; }
@@ -24,27 +43,56 @@
     .bottom ul { margin: 1mm 0; padding-left: 5mm; }
     .bottom .row { display: flex; gap: 8mm; }
     .bottom .row > div { flex: 1; }
-    .k { font-weight: 900; color: var(--pink); }
-    @media print { body { background: none; } .sheet { margin: 0; } }
-    .bar { max-width: 210mm; margin: 10mm auto 0; display: flex; gap: 10px; align-items: center; font-weight: 700; }
+    .kk { font-weight: 900; color: var(--pink); }
   </style>
 </head>
 <body>
   <div id="defs"></div>
   <div class="bar noprint">
+    <h2>列印前請看</h2>
     <button class="btn small" onclick="print()">🖨 列印</button>
-    <span>每位 NPC 一張 A4：沿虛線對折成立牌，上半部朝玩家（只寫角色），下半部是 NPC 自己看的暗號與小抄。</span>
+    <ul>
+      <li>前幾頁是<b>紙本密碼紙條</b>：沿虛線裁開，報到時發給大家。掃紙條上的 QR Code 會直接登入。</li>
+      <li>單位依人數印多張（同一組密碼）；個人每人一張。</li>
+      <li>網站上只放遮蔽過的姓名。<b>可以直接點紙條上的名字改成全名</b>再列印（只存在這台電腦，不會上傳）。</li>
+      <li>後面是 <b>NPC 駐點立牌</b>：每位 NPC 一張 A4，沿虛線對折，上半部朝玩家（只寫角色），下半部是暗號與小抄。</li>
+    </ul>
   </div>
   <div id="sheets"></div>
+  <script src="js/qrcode.js"></script>
   <script src="js/data.js"></script>
   <script src="js/art.js"></script>
   <script>
     const G = GAME, A = ART;
     document.getElementById('defs').innerHTML = A.defs;
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    document.getElementById('sheets').innerHTML = G.rounds.flatMap(r => r.npcs.map(id => {
+    const base = new URL('./', location.href).href;
+    const NKEY = 'print-names';
+    const names = JSON.parse(localStorage.getItem(NKEY) || '{}');
+    const qr = text => { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); };
+
+    const slips = [];
+    G.units.forEach(u => { for (let i = 0; i < u.members; i++) slips.push({ key: u.id, who: u.name, login: u.login, kind: '單位' }); });
+    G.people.forEach(p => slips.push({ key: p.id, who: names[p.id] || p.name, login: p.login, kind: '個人', editable: true }));
+
+    const slipHtml = s => `<div class="slip">
+      <span class="kind">${s.kind}</span>
+      <div class="qr">${qr(base + '?k=' + s.login)}</div>
+      <div>
+        <div class="t">地方實踐大圍爐｜誰是我的 NPC</div>
+        <div class="who" ${s.editable ? `contenteditable="true" data-key="${s.key}"` : ''}>${esc(s.who)}</div>
+        <div class="k">你的紙本密碼</div>
+        <div class="code">${esc(s.login)}</div>
+        <div class="hint">掃 QR Code 直接入席，或到 ${esc(base.replace(/^https?:\/\//, ''))} 輸入密碼</div>
+      </div>
+    </div>`;
+
+    const pages = [];
+    for (let i = 0; i < slips.length; i += 8) pages.push(`<div class="sheet"><div class="slips">${slips.slice(i, i + 8).map(slipHtml).join('')}</div></div>`);
+
+    G.rounds.forEach(r => r.npcs.forEach(id => {
       const n = Object.assign({ id }, G.npcs[id]);
-      return `<div class="sheet">
+      pages.push(`<div class="sheet card-sheet">
         <div class="half top">
           ${A.plate(n)}
           <div class="role">${esc(n.role)}</div>
@@ -56,22 +104,27 @@
             <div>
               <h2>NPC 專用｜${esc(n.role)}</h2>
               <div>${esc(n.unit)}．${r.name}（${r.theme}）．${esc(n.station)}</div>
-              <div class="k" style="margin-top:3mm">你們的暗號</div>
+              <div class="kk" style="margin-top:3mm">你們的暗號</div>
               <div class="code">${esc(n.code)}</div>
               <div>你們這道菜：<b>${esc(n.dish)}</b></div>
             </div>
             <div>
-              <div class="k">玩家拿到的線索</div>
+              <div class="kk">玩家拿到的線索</div>
               <ul>${n.clues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
-              <div class="k">玩家會問你們</div>
+              <div class="kk">玩家會問你們</div>
               <ul>${n.tasks.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-              <div class="k">玩家要回答的情報題</div>
+              <div class="kk">玩家要回答的情報題</div>
               <div>${esc(n.quiz.q)}（答案：${esc(n.quiz.options[n.quiz.answer])}）</div>
             </div>
           </div>
         </div>
-      </div>`;
-    })).join('');
+      </div>`);
+    }));
+
+    document.getElementById('sheets').innerHTML = pages.join('');
+    document.querySelectorAll('[data-key]').forEach(el => el.addEventListener('input', () => {
+      names[el.dataset.key] = el.textContent.trim(); localStorage.setItem(NKEY, JSON.stringify(names));
+    }));
   </script>
 </body>
 </html>

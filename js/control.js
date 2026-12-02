@@ -1,0 +1,154 @@
+/* 誰是我的 NPC — 主控台：遙控大螢幕換頁、揭曉、倒數計時，並讓手機切換輪次 */
+(function () {
+  const G = window.GAME, A = window.ART;
+  document.getElementById('defs').innerHTML = A.defs;
+  const slides = window.buildSlides();
+  const $app = document.getElementById('app');
+  const PINKEY = 'banquet-control-pin';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const FULL = G.exploreMinutes * 60000;
+
+  let pin = localStorage.getItem(PINKEY) || '';
+  let pub = SYNC.pub, status = SYNC.status, busy = false, lastErr = '';
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  async function send(mut) {
+    if (SYNC.mode === 'firebase' && !pin) { lastErr = '請先輸入主控 PIN'; render(); return; }
+    const next = JSON.parse(JSON.stringify(pub));
+    next.timer = Object.assign({ running: false, remainingMs: 0 }, next.timer);
+    next.timer.remainingMs = SYNC.remainingMs(pub.timer); // 先把計時器換算成現在的剩餘時間
+    mut(next);
+    next.slide = Math.max(0, Math.min(slides.length - 1, next.slide | 0));
+    next.round = slides[next.slide].round;
+    busy = true;
+    try { await SYNC.publish(next, pin); lastErr = ''; }
+    catch (e) { lastErr = e.message; toast('⚠ ' + e.message); }
+    busy = false; render();
+  }
+
+  const go = i => send(s => {
+    s.slide = i; s.reveal = false;
+    // 進入探索計時頁時，若計時器沒在跑，自動準備好 12:00
+    if (slides[i] && slides[i].kind === 'timer' && !s.timer.running && slides[s.slide] !== slides[pub.slide]) s.timer.remainingMs = FULL;
+  });
+
+  const act = {
+    prev: () => go(pub.slide - 1),
+    next: () => go(pub.slide + 1),
+    reveal: () => send(s => { s.reveal = !pub.reveal; }),
+    start: () => send(s => { if (!s.timer.remainingMs) s.timer.remainingMs = FULL; s.timer.running = true; }),
+    pause: () => send(s => { s.timer.running = false; }),
+    plus: () => send(s => { s.timer.remainingMs += 60000; }),
+    minus: () => send(s => { s.timer.remainingMs = Math.max(0, s.timer.remainingMs - 60000); }),
+    reset: () => send(s => { s.timer.running = false; s.timer.remainingMs = FULL; })
+  };
+
+  function render() {
+    const cur = slides[pub.slide] || slides[0];
+    const ms = SYNC.remainingMs(pub.timer);
+    const running = pub.timer && pub.timer.running;
+    const roundName = pub.round ? (G.rounds.find(r => r.id === pub.round) || {}).name : '尚未開始';
+    let lastGroup = null;
+
+    $app.innerHTML = `<div class="cwrap">
+      <div class="chead">
+        <h1>誰是我的 NPC｜主控台</h1>
+        <span class="conn" data-s="${status}"><i></i>${{ online: '已連線', offline: '連線中斷', local: '本機測試模式', connecting: '連線中…', denied: '無權限' }[status] || status}</span>
+      </div>
+
+      ${SYNC.mode === 'firebase' ? `
+      <div class="panel" ${pin ? 'style="padding:10px 14px"' : ''}>
+        ${pin
+          ? `<div class="row" style="align-items:center"><span class="note" style="flex:1">主控 PIN 已設定 ✓</span><button class="cbtn ghost" style="flex:none;padding:8px 14px;font-size:14px" data-a="clearPin">變更</button></div>`
+          : `<h2>主控 PIN</h2><div class="pin-row"><input id="pin" type="password" inputmode="numeric" placeholder="輸入主控 PIN"><button class="cbtn pink" style="flex:none;padding:10px 18px" data-a="savePin">確定</button></div>
+             <p class="note">PIN 就是 Firebase 安全規則裡設定的那組數字。</p>`}
+      </div>` : `
+      <div class="panel"><p class="note" style="margin:0">⚠ 尚未設定 Firebase：目前只能遙控<b>同一台電腦、同一個瀏覽器</b>裡開啟的大螢幕（測試用）。設定方式見 README。</p></div>`}
+      ${lastErr ? `<div class="err">⚠ ${esc(lastErr)}</div>` : ''}
+
+      <div class="panel">
+        <div class="preview"><div class="pstage" id="pstage"><div class="slide">${cur.html()}</div></div></div>
+        <p class="now-label">${pub.slide + 1}/${slides.length}．${esc(cur.label)}</p>
+        <p class="now-sub">手機目前在：<b>${esc(roundName)}</b>${cur.kind === 'reveal' ? `｜答案${pub.reveal ? '<b>已揭曉</b>' : '未揭曉'}` : ''}</p>
+        <div class="row" style="margin-top:10px">
+          <button class="cbtn big ghost" data-a="prev" ${pub.slide <= 0 || busy ? 'disabled' : ''}>◀ 上一頁</button>
+          <button class="cbtn big purple" data-a="next" ${pub.slide >= slides.length - 1 || busy ? 'disabled' : ''}>下一頁 ▶</button>
+        </div>
+        ${cur.kind === 'reveal' ? `<div class="row" style="margin-top:10px"><button class="cbtn big pink" data-a="reveal" ${busy ? 'disabled' : ''}>${pub.reveal ? '隱藏答案' : '🎉 揭曉答案'}</button></div>` : ''}
+      </div>
+
+      <div class="panel">
+        <h2>探索倒數</h2>
+        <div class="cclock ${running ? 'run' : ''} ${running && ms <= 0 ? 'done' : ''}" id="cclock">${SYNC.fmt(ms)}</div>
+        <div class="row" style="margin-top:10px">
+          ${running
+            ? `<button class="cbtn big" data-a="pause" ${busy ? 'disabled' : ''}>⏸ 暫停</button>`
+            : `<button class="cbtn big green" data-a="start" ${busy ? 'disabled' : ''}>▶ 開始</button>`}
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="cbtn ghost" data-a="minus" ${busy ? 'disabled' : ''}>−1 分</button>
+          <button class="cbtn ghost" data-a="plus" ${busy ? 'disabled' : ''}>＋1 分</button>
+          <button class="cbtn ghost" data-a="reset" ${busy ? 'disabled' : ''}>重設 ${G.exploreMinutes}:00</button>
+        </div>
+        <p class="note">倒數會同時顯示在大螢幕和大家的手機上。</p>
+      </div>
+
+      <div class="panel">
+        <h2>全部頁面（點一下直接跳過去）</h2>
+        <div class="slist">
+          ${slides.map((s, i) => {
+            const grp = s.round ? (G.rounds.find(r => r.id === s.round) || { name: '結尾' }).name : '開場';
+            const head = grp !== lastGroup ? `<div class="grp">${grp}</div>` : '';
+            lastGroup = grp;
+            return `${head}<button data-go="${i}" class="${i === pub.slide ? 'on' : ''}">${i + 1}. ${esc(s.label)}</button>`;
+          }).join('')}
+        </div>
+      </div>
+      <p class="note">大螢幕網址：<a href="screen.html" target="_blank">screen.html</a>（在投影電腦上開啟並按「全螢幕」）</p>
+    </div>`;
+
+    const ps = document.getElementById('pstage');
+    const fit = () => { ps.style.transform = `scale(${ps.parentElement.clientWidth / 1600})`; };
+    fit();
+    ps.querySelectorAll('.reveal-target').forEach(el => el.classList.toggle('hide', !pub.reveal));
+
+    $app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const a = b.dataset.a;
+      if (a === 'savePin') { pin = document.getElementById('pin').value.trim(); localStorage.setItem(PINKEY, pin); lastErr = ''; render(); return; }
+      if (a === 'clearPin') { pin = ''; localStorage.removeItem(PINKEY); render(); return; }
+      act[a]();
+    });
+    $app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
+  }
+
+  addEventListener('resize', () => {
+    const ps = document.getElementById('pstage');
+    if (ps) ps.style.transform = `scale(${ps.parentElement.clientWidth / 1600})`;
+  });
+
+  setInterval(() => {
+    const el = document.getElementById('cclock');
+    if (el) {
+      const ms = SYNC.remainingMs(pub.timer);
+      el.textContent = SYNC.fmt(ms);
+      el.classList.toggle('done', pub.timer && pub.timer.running && ms <= 0);
+    }
+    const started = pub.timer && (pub.timer.running || pub.timer.remainingMs > 0);
+    document.querySelectorAll('#pstage [data-clock]').forEach(c => {
+      const ms = SYNC.remainingMs(pub.timer);
+      c.textContent = !started ? '--:--' : ms <= 0 ? '時間到！' : SYNC.fmt(ms);
+    });
+  }, 250);
+
+  SYNC.subscribe((p, s) => {
+    const changed = p !== pub || s !== status;
+    pub = p; status = s;
+    if (changed) render();
+  });
+  render();
+})();
