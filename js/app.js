@@ -473,10 +473,13 @@
     pub = p; syncStatus = status; lastRound = p.round;
     // 主持人按了「全部重置」：清掉這支手機的任務進度（保留登入）
     if (p.resetAt && p.resetAt !== S.resetAt) {
-      const had = Object.keys(S.progress || {}).length > 0;
-      S.progress = {}; S.steps = {}; S.tab = null; S.view = 'home'; S.resetAt = p.resetAt; save();
-      Object.keys(reporting).forEach(k => delete reporting[k]);
-      if (had && S.login && me()) { render(); scrollTo(0, 0); toast('主持人已重置遊戲，重新開始！'); return; }
+      const had = Object.values(S.progress || {}).some(x => Object.keys((x && x.found) || {}).length || Object.keys((x && x.notes) || {}).length);
+      S.resetAt = p.resetAt;
+      if (had) {
+        S.progress = {}; S.steps = {}; S.tab = null; S.view = 'home'; save();
+        Object.keys(reporting).forEach(k => delete reporting[k]);
+        if (S.login && me()) { render(); scrollTo(0, 0); toast('主持人已重置遊戲，重新開始！'); return; }
+      } else save();
     }
     if (!S.login || !me()) return;
     if (prevRound !== null && p.round && p.round !== prevRound) {

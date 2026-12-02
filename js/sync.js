@@ -75,7 +75,7 @@
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ k: writeKey(pin), pin: String(pin || ''), pub: body })
       });
-      if (res.status === 401 || res.status === 403) throw new Error('PIN 不對，或 Firebase 規則尚未設定');
+      if (res.status === 401 || res.status === 403) throw new Error('被 Firebase 拒絕（' + res.status + '）：請確認主控台的 PIN 和 Firebase 規則裡的 PIN 一致');
       if (!res.ok) throw new Error('連線失敗（' + res.status + '）');
       return;
     }
@@ -126,7 +126,8 @@
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ k: writeKey(pin), pin: String(pin || ''), found: null })
       });
-      if (!res.ok) throw new Error('清除失敗：PIN 不對，或 Firebase 規則尚未更新');
+      if (res.status === 401 || res.status === 403) throw new Error('收回大桌被 Firebase 拒絕（' + res.status + '）：請確認 PIN 和 Firebase 規則一致');
+      if (!res.ok) throw new Error('收回大桌失敗（' + res.status + '）');
       return;
     }
     found = {}; localStorage.setItem(FKEY, '{}'); emitFound();
@@ -150,6 +151,7 @@
   }
 
   window.SYNC = {
+    version: '20261203a',
     mode,
     get pub() { return pub; },
     get status() { return status; },

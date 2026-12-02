@@ -7,6 +7,7 @@
   const PINKEY = 'banquet-control-pin';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const FULL = G.exploreMinutes * 60000;
+  const VERSION = '20261203a';   // 要和 sync.js 的版本一致，不一致代表瀏覽器混用了新舊檔案
 
   let pin = localStorage.getItem(PINKEY) || '';
   let pub = SYNC.pub, status = SYNC.status, busy = false, lastErr = '';
@@ -69,6 +70,7 @@
              <p class="note">PIN 就是 Firebase 安全規則裡設定的那組數字。</p>`}
       </div>` : `
       <div class="panel"><p class="note" style="margin:0">⚠ 尚未設定 Firebase：目前只能遙控<b>同一台電腦、同一個瀏覽器</b>裡開啟的大螢幕（測試用）。設定方式見 README。</p></div>`}
+      ${SYNC.version !== VERSION ? `<div class="err">⚠ 網頁檔案版本不一致（瀏覽器暫存了舊檔案），請關掉分頁重新打開，或強制重新整理後再操作。</div>` : ''}
       ${lastErr ? `<div class="err">⚠ ${esc(lastErr)}</div>` : ''}
 
       <div class="panel">
@@ -116,6 +118,7 @@
           }).join('')}
         </div>
       </div>
+      <p class="note">網站版本：${VERSION}</p>
       <p class="note">大螢幕網址：<a href="screen.html" target="_blank">screen.html</a>（在投影電腦上開啟並按「全螢幕」）</p>
     </div>`;
 
@@ -160,12 +163,15 @@
     if (SYNC.mode === 'firebase' && !pin) { lastErr = '請先輸入主控 PIN'; render(); return; }
     if (!confirm('確定全部重置？\n\n・收回全場大桌上的菜\n・清除所有手機的任務進度與筆記\n・大螢幕回到封面、倒數歸零\n\n大家的登入狀態會保留。')) return;
     busy = 'reset'; render();
+    let step = '通知手機重置';
     try {
+      if (typeof SYNC.clearFound !== 'function') throw new Error('網頁檔案版本不一致，請關掉主控台分頁重新打開');
       await SYNC.publish({ slide: 0, reveal: false, round: 0, timer: { running: false, remainingMs: 0 }, resetAt: Date.now() }, pin);
+      step = '收回全場大桌';
       await sleep(2500); await SYNC.clearFound(pin);
       await sleep(4000); await SYNC.clearFound(pin);
       lastErr = ''; toast('已全部重置 ✓');
-    } catch (e) { lastErr = e.message; toast('⚠ ' + e.message); }
+    } catch (e) { lastErr = `重置失敗（${step}）：${e.message}`; toast('⚠ 重置失敗'); }
     busy = false; render();
   }
 
