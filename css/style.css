@@ -256,4 +256,14 @@ button { cursor: pointer; }
 .tab-btn small { display: block; font-size: 12px; font-weight: 700; color: #6b5e4c; }
 .tab-btn.on { background: var(--purple); color: #fff; box-shadow: 3px 3px 0 var(--black); }
 .tab-btn.on small { color: var(--yellow); }
-.quiz .ask { font-weight: 900; font-size: 20px; line-height: 1.45; background: var(--yellow); border: 2px solid var(--black); border-radius: 14px; padding: 10px 12px; margin: 8px 0; }
+.ask { font-weight: 900; font-size: 20px; line-height: 1.45; background: var(--yellow); border: 2px solid var(--black); border-radius: 14px; padding: 10px 12px; margin: 8px 0; }
+
+/* 任務步驟 */
+.mission-steps { list-style: none; margin: 4px 0 0; padding: 0; }
+.mission-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; margin: 6px 0; border-radius: 12px; line-height: 1.5; font-size: 16px; }
+.mission-steps li .ic { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 14px; background: #e6dcc4; color: #6b5e4c; margin-top: 1px; }
+.mission-steps li.now { background: var(--yellow); border: 2px solid var(--black); font-weight: 700; }
+.mission-steps li.now .ic { background: var(--pink); color: #fff; }
+.mission-steps li.done { color: #8b7f6c; }
+.mission-steps li.done span:last-child { text-decoration: line-through; }
+.mission-steps li.done .ic { background: var(--green); color: #fff; }

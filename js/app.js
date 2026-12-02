@@ -49,13 +49,21 @@
   const isNpcIn = round => me().type === 'unit' && round.npcs.includes(me().id);
   const roundById = id => G.rounds.find(r => r.id === id);
 
-  // 每個人對每位 NPC 分到不同的題目（依登入密碼輪流分配，讓同一題分散給不同的人）
-  const LOGINS = [...G.units.map(u => u.login), ...G.people.map(p => p.login)];
-  function questionFor(id) {
+  // 每輪替每位玩家指定 1 位要找的 NPC（平均分配），同一位 NPC 的玩家各分到不同題目
+  function playersOf(round) {
+    return [...G.units.filter(u => !round.npcs.includes(u.id)).map(u => u.login), ...G.people.map(p => p.login)];
+  }
+  function targetOf(login, round) {
+    const i = playersOf(round).indexOf(login);
+    return i < 0 ? null : round.npcs[(i + round.id) % round.npcs.length];
+  }
+  function matesOf(id) {
+    const round = G.rounds.find(r => r.npcs.includes(id));
+    return playersOf(round).filter(l => targetOf(l, round) === id);
+  }
+  function questionFor(id, login = S.login) {
     const qs = G.npcs[id].questions;
-    const i = Math.max(0, LOGINS.indexOf(S.login));
-    const k = allNpcIds().indexOf(id);
-    return qs[(i + k * 2) % qs.length];
+    return qs[Math.max(0, matesOf(id).indexOf(login)) % qs.length];
   }
 
   let pub = SYNC.pub, syncStatus = SYNC.status, lastRound = null;
@@ -69,12 +77,6 @@
     const t = document.getElementById('toast');
     t.textContent = msg; t.classList.add('show');
     clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600);
-  }
-
-  // 每個人看到的線索卡順序不同，避免大家擠向同一位 NPC
-  function shuffled(ids) {
-    const h = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-    return [...ids].sort((a, b) => h(S.login + a) - h(S.login + b));
   }
 
   function tableDishes() {
@@ -133,9 +135,9 @@
           <span class="tag">怎麼玩</span>
           <ol class="steps">
             <li>共 ${G.rounds.length} 輪。每輪有 ${G.rounds[0].npcs.length} 個單位當 <b>NPC</b>，守在駐點等人來找。</li>
-            <li>其他人當<b>玩家</b>，看手機上的<b>線索卡</b>，找出是哪一位 NPC。</li>
-            <li>聽 NPC 說故事，跟他們要<b>暗號</b>，輸入就<b>上一道菜</b>！</li>
-            <li>答對情報題，升級成<b>招牌菜</b>。最後打包菜尾帶回家！</li>
+            <li>其他人當<b>玩家</b>，每輪<b>只要找到 1 位 NPC</b>：看手機上的線索卡，猜猜是誰。</li>
+            <li>找到後問他手機上的<b>任務題目</b>，聊完跟他要<b>暗號</b>，輸入就<b>上一道菜</b>！</li>
+            <li>回答選擇題，答對升級成<b>招牌菜</b>。最後打包菜尾帶回家！</li>
           </ol>
         </div>
         ${footer()}
@@ -163,10 +165,25 @@
     </div>`;
   }
 
-  function roleSummary() {
+  function missionCard(title, steps, cls = '') {
+    return `<div class="card mission ${cls}">
+      <span class="tag pink">${title}</span>
+      <ol class="mission-steps">${steps.map((st, i) => `<li class="${st.state || ''}"><span class="ic">${st.state === 'done' ? '✓' : i + 1}</span><span>${st.text}</span></li>`).join('')}</ol>
+    </div>`;
+  }
+
+  function overviewCard() {
     const m = me();
-    if (m.type === 'person') return '兩輪你都是<b>玩家</b>：看線索、找 NPC、上菜！';
-    return G.rounds.map(r => `${r.name}：<b>${r.npcs.includes(m.id) ? 'NPC' : '玩家'}</b>`).join('　');
+    return `<div class="card purple">
+      <h2 style="margin-bottom:6px">今晚你的任務</h2>
+      ${G.rounds.map(r => {
+        const isNpc = m.type === 'unit' && r.npcs.includes(m.id);
+        return `<p style="margin:8px 0"><span class="tag ${isNpc ? 'pink' : ''}" style="margin:0 6px 0 0">${r.name}</span>${isNpc
+          ? `你們是 <b>NPC</b>：到${esc(G.npcs[m.id].station)}，等玩家來問問題、給暗號`
+          : `你是 <b>玩家</b>：找到 <b>1 位</b> NPC，問他一個問題`}</p>`;
+      }).join('')}
+      <p class="muted" style="color:var(--yellow);margin-top:10px">主持人開始每一輪時，這個畫面會自動切換。</p>
+    </div>`;
   }
 
   function foundCard(id) {
@@ -183,7 +200,7 @@
         </div>
       </div>
       <div class="quiz" data-quiz="${id}">
-        <h3 style="margin-top:14px">你的情報任務：當面問問他們</h3>
+        <h3 style="margin-top:14px">你的任務題目</h3>
         <p class="ask">${esc(q.q)}</p>
         <p class="muted" style="margin:0">聽完 NPC 的回答，選出正確答案（只有一次機會）：</p>
         <div class="opts">
@@ -212,12 +229,15 @@
     </details>`;
   }
 
-  function clueCard(id, i) {
-    const n = npc(id);
+  function clueCard(id) {
+    const n = npc(id), q = questionFor(id);
     return `<div class="card">
-      <span class="tag pink">線索卡 ${i + 1}</span>
+      <span class="tag pink">線索卡：你這輪要找的 NPC</span>
       <h2>？？？是哪一位 NPC？</h2>
       <ul class="clues">${n.clues.map((c, k) => `<li><span class="n">${k + 1}</span>${esc(c)}</li>`).join('')}</ul>
+      <h3 style="margin-top:16px">找到他之後，問他：</h3>
+      <p class="ask" style="margin:6px 0">${esc(q.q)}</p>
+      <p class="muted" style="margin:0">輸入暗號後，才會出現選項讓你作答。</p>
     </div>`;
   }
 
@@ -234,18 +254,40 @@
   }
 
   function playerPanel(round) {
-    const p = P();
-    const ids = shuffled(round.npcs);
-    const found = ids.filter(id => p.found[id]).length;
-    const out = [`<p class="count-line" style="margin:6px 0 0">這一輪已找到 <b>${found}</b> / ${ids.length} 位 NPC</p>`, codeCard()];
-    let k = 0;
-    ids.forEach(id => { out.push(p.found[id] ? foundCard(id) : clueCard(id, k++)); });
+    const p = P(), t = targetOf(S.login, round);
+    const n = npc(t), q = questionFor(t);
+    const found = !!p.found[t], answered = t in p.quiz;
+    const stations = round.npcs.map(id => G.npcs[id].station).join('、');
+    const out = [missionCard(`${round.name}任務：找到 1 位 NPC`, [
+      { text: `看下面的<b>線索卡</b>，猜猜你要找的是哪一位 NPC（在 ${esc(stations)} 其中一個駐點）`, state: found ? 'done' : 'now' },
+      { text: '走到他的駐點打招呼，問他你的<b>任務題目</b>', state: found ? 'done' : '' },
+      { text: '聊完跟他要 <b>4 位數暗號</b>，輸入後按「上菜！」', state: found ? 'done' : '' },
+      { text: '回答<b>選擇題</b>（只有一次機會，答對升級招牌菜 ⭐）', state: answered ? 'done' : found ? 'now' : '' },
+      { text: '回座位邊吃邊等<b>情報大公開</b>，準備分享你問到的答案', state: answered ? 'now' : '' }
+    ])];
+    if (answered) {
+      out.push(`<div class="card green">
+        <span class="tag pink">🎉 ${round.name}任務完成！</span>
+        <h2>回座位邊吃邊等吧</h2>
+        <p>你問到的情報：<br><b>${esc(q.q)}</b><br>→ ${esc(q.options[q.answer])}</p>
+        <p>情報大公開時，主持人問「找到<b>${esc(n.role)}</b>的玩家」，就舉手分享你問到的答案！</p>
+      </div>`);
+    }
+    if (found) out.push(foundCard(t));
+    else out.push(clueCard(t), codeCard());
     return out.join('');
   }
 
   function npcPanel() {
     const n = npc(me().id);
+    const mates = matesOf(n.id).length;
     return `
+      ${missionCard('這一輪你們是 NPC', [
+        { text: `到 <b>${esc(n.station)}</b> 就位，把 NPC 立牌朝外擺好`, state: 'now' },
+        { text: `大約有 <b>${mates} 位</b>玩家會來找你們，每人會問一個問題（題目和答案在下面）` },
+        { text: `聊完把暗號 <b>${esc(n.code)}</b> 告訴對方` },
+        { text: '情報大公開時，主持人可能會請你們補充說明' }
+      ])}
       <div class="card green npc-hero">
         <span class="tag pink">這一輪，你們是 NPC！</span>
         <div>${A.plate(n)}</div>
@@ -264,7 +306,7 @@
       </div>
       <div class="card">
         <h2>玩家會問你們</h2>
-        <p class="muted">每位玩家會分到下面其中一題，請把答案告訴他們（✔ 是正確答案）：</p>
+        <p class="muted">每位玩家會分到下面其中一題，聊天時記得讓他們聽到答案（✔ 是正確答案）：</p>
         <ul class="tasks">${n.questions.map(q => `<li>${esc(q.q)}<br><span style="color:var(--dgreen)">✔ ${esc(q.options[q.answer])}</span></li>`).join('')}</ul>
       </div>
       <div class="card">
@@ -283,8 +325,8 @@
 
     parts.push(`<div class="hero" style="min-height:150px;padding-top:14px">
       <h1 class="title" style="font-size:${m.short.length > 6 ? 34 : 44}px;margin-top:26px">${esc(m.type === 'unit' ? m.name : m.name)}</h1>
-      <p class="sub" style="margin-top:24px;font-size:16px;line-height:1.8">${roleSummary()}</p>
     </div>`);
+    if (!live) parts.push(overviewCard());
 
     parts.push(`<div class="card" style="padding:12px">
       <div class="row-tabs">
@@ -349,8 +391,11 @@
     if (!id) return fail('暗號不對，再跟 NPC 確認一次！');
     if (me().type === 'unit' && id === me().id) return fail('這是你們自己的暗號啦 😆');
     if (P().found[id]) return fail(`「${G.npcs[id].dish}」已經上過桌了！`);
-    P().found[id] = { t: Date.now() };
     const r = G.rounds.find(x => x.npcs.includes(id));
+    if (targetOf(S.login, r) !== id) {
+      return fail(r.id === activeRound().id ? '這位不是你這輪要找的 NPC，再看看線索卡！' : `這位 NPC 是${r.name}的，到時候再找他！`);
+    }
+    P().found[id] = { t: Date.now() };
     if (r && r.id !== activeRound().id) S.tab = r.id;
     save();
     freshDish = id;
@@ -367,15 +412,13 @@
       <div class="wrap">
         <button class="btn ghost small" id="back" style="margin-top:6px">← 回到我的桌</button>
         <h1 class="title" style="font-size:44px;margin:40px 0 20px">打包菜尾</h1>
-        <p style="font-weight:700;line-height:1.7">辦桌吃完，要記得把菜尾帶回家。<br>這是今晚認識的團隊，<b>截圖存起來</b>，明年一起找隊友！</p>
+        <p style="font-weight:700;line-height:1.7">辦桌吃完，要記得把菜尾帶回家。<br>這是今晚入席的所有團隊，打勾的是你親自認識的。<b>截圖存起來</b>，明年一起找隊友！</p>
         <div class="menu-paper">
           <h2>${esc(me().short)}．今晚菜單</h2>
           ${dishes.map(d => {
             const n = d.npc;
-            if (d.hidden) return `<div class="menu-item locked">${A.plate(n, { hidden: true })}
-              <div><div class="name">？？？</div><div class="meta">這道菜還沒上桌——現場直接去認識他們吧！</div></div></div>`;
-            return `<div class="menu-item">${A.plate(n, { star: d.star })}
-              <div><div class="name">${esc(n.dish)}${d.own ? '（你們的手路菜）' : ''}</div>
+            return `<div class="menu-item ${d.hidden ? 'locked' : ''}">${A.plate(n, { star: d.star, hidden: d.hidden })}
+              <div><div class="name">${esc(n.dish)}${d.own ? '（你們的手路菜）' : d.hidden ? '（這道還沒吃到）' : ' ✓'}</div>
               <div class="meta"><b>${esc(n.role)}</b>｜${esc(n.unit)}<br>
               ${esc(n.intro)}<br>
               📍 ${esc(n.intel.contact)}<br>

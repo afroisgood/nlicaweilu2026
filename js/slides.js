@@ -74,9 +74,9 @@ window.buildSlides = function () {
       <ol class="big-steps" style="margin-top:60px;max-width:1250px">
         <li>共 ${G.rounds.length} 輪，每輪 ${G.rounds[0].npcs.length} 個單位當 <span style="color:var(--pink)">NPC</span>，守在駐點等人來找
           <small>手機會自動告訴你：這一輪你是 NPC 還是玩家</small></li>
-        <li>其他人當玩家，手機上有這一輪 NPC 的<span style="color:var(--pink)">線索卡</span>
-          <small>看關鍵字，猜猜是哪一位 NPC，想找幾位就找幾位</small></li>
-        <li>找到 NPC，聽他們說故事，跟他們要<span style="color:var(--pink)">暗號</span>
+        <li>其他人當玩家，每輪只要找到 <span style="color:var(--pink)">1 位 NPC</span>
+          <small>手機上有線索卡，看關鍵字猜猜你要找的是誰</small></li>
+        <li>問他手機上的<span style="color:var(--pink)">任務題目</span>，聊完跟他要暗號
           <small>每輪探索 ${G.exploreMinutes} 分鐘，接著是「情報大公開」</small></li>
       </ol>`
   });
@@ -90,7 +90,7 @@ window.buildSlides = function () {
         <div style="flex:none">${A.table(Object.keys(G.npcs).map((id, i) => ({ npc: npc(id), hidden: i > 2, star: i === 0 })), { size: 520, center: '你的桌' })}</div>
         <ol class="big-steps" style="max-width:760px">
           <li>輸入暗號 → 上一道菜<small>每位 NPC 都有一道代表他們的菜</small></li>
-          <li>答對情報題 → 招牌菜 ⭐<small>聊得越認真，答得越準</small></li>
+          <li>回答選擇題 → 答對升級招牌菜 ⭐<small>每個人的題目都不一樣，要認真聽</small></li>
           <li>兩輪結束 → 打包菜尾<small>把今晚認識的團隊帶回家</small></li>
         </ol>
       </div>`
@@ -124,7 +124,7 @@ window.buildSlides = function () {
         <div style="text-align:center;padding-top:60px">
           <h1 class="s-title small" style="transform:rotate(-3deg);transform-origin:center">${r.name}．${r.theme}｜探索倒數</h1>
           <div class="clock" data-clock style="font-size:300px;margin-top:40px">--:--</div>
-          <div class="big-text" style="font-size:36px;margin-top:30px">看手機線索 → 找到 NPC → 聊完拿暗號 → 上菜！</div>
+          <div class="big-text" style="font-size:36px;margin-top:30px">看線索找到你的 NPC → 問任務題目 → 拿暗號上菜 → 回答選擇題</div>
         </div>`
     });
 
