@@ -7,6 +7,6 @@
  * 主控 PIN 不寫在這裡：它只存在 Firebase 的安全規則和主持人的主控台裡。
  */
 window.SYNC_CONFIG = {
-  dbUrl: '',
+  dbUrl: 'https://weilu2026-default-rtdb.asia-southeast1.firebasedatabase.app',
   path: 'banquet1204'
 };
