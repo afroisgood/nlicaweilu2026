@@ -99,6 +99,12 @@
       </div>
 
       <div class="panel">
+        <h2>全場大桌</h2>
+        <p class="note" id="foundSummary" style="font-size:15px;color:var(--cream)"></p>
+        <div class="row"><button class="cbtn ghost" data-a="clearFound" ${busy ? 'disabled' : ''}>🧹 清除全場上菜紀錄（測試完、活動開始前按）</button></div>
+      </div>
+
+      <div class="panel">
         <h2>全部頁面（點一下直接跳過去）</h2>
         <div class="slist">
           ${slides.map((s, i) => {
@@ -116,11 +122,18 @@
     const fit = () => { ps.style.transform = `scale(${ps.parentElement.clientWidth / 1600})`; };
     fit();
     ps.querySelectorAll('.reveal-target').forEach(el => el.classList.toggle('hide', !pub.reveal));
+    showFound();
 
     $app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
       const a = b.dataset.a;
       if (a === 'savePin') { pin = document.getElementById('pin').value.trim(); localStorage.setItem(PINKEY, pin); lastErr = ''; render(); return; }
       if (a === 'clearPin') { pin = ''; localStorage.removeItem(PINKEY); render(); return; }
+      if (a === 'clearFound') {
+        if (SYNC.mode === 'firebase' && !pin) { lastErr = '請先輸入主控 PIN'; render(); return; }
+        if (!confirm('確定清除全場上菜紀錄？大螢幕的全場大桌會歸零（大家手機上的個人進度不受影響）。')) return;
+        SYNC.clearFound(pin).then(() => toast('已清除全場上菜紀錄')).catch(e => { lastErr = e.message; render(); });
+        return;
+      }
       act[a]();
     });
     $app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
@@ -144,6 +157,19 @@
       c.textContent = !started ? '--:--' : ms <= 0 ? '時間到！' : SYNC.fmt(ms);
     });
   }, 250);
+
+  let found = {};
+  function showFound() {
+    const ps = document.getElementById('pstage');
+    if (ps) window.renderBigTables(ps, found);
+    const el = document.getElementById('foundSummary');
+    if (!el) return;
+    const counts = SYNC.foundCounts(found);
+    const ids = G.rounds.flatMap(r => r.npcs);
+    el.innerHTML = ids.map(id => `${esc(G.npcs[id].role)} <b>${counts[id] || 0}</b> 人`).join('｜') +
+      `<br>全場已上 <b>${ids.filter(id => counts[id]).length} / ${ids.length}</b> 道菜．${Object.keys(found).length} 組人上過菜`;
+  }
+  SYNC.subscribeFound(f => { found = f; showFound(); });
 
   SYNC.subscribe((p, s) => {
     const changed = p !== pub || s !== status;

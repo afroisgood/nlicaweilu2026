@@ -72,8 +72,8 @@
     if (mode === 'firebase') {
       if (body.timer) body.timer.setAt = { '.sv': 'timestamp' };
       const res = await fetch(`${base}/${path}.json`, {
-        method: 'PUT', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: String(pin || ''), pub: body })
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ k: writeKey(pin), pin: String(pin || ''), pub: body })
       });
       if (res.status === 401 || res.status === 403) throw new Error('PIN 不對，或 Firebase 規則尚未設定');
       if (!res.ok) throw new Error('連線失敗（' + res.status + '）');
@@ -82,6 +82,60 @@
     if (body.timer) body.timer.setAt = Date.now();
     localStorage.setItem(LKEY, JSON.stringify(body));
     apply(body);
+  }
+
+  // 每次寫入都帶一組「PIN:時間:亂數」的金鑰；Firebase 規則要求它以正確 PIN 開頭、且每次都不同
+  function writeKey(pin) { return `${pin}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`; }
+
+  // ---------- 全場上菜紀錄：found/{登入密碼}/{NPC} = 時間 ----------
+  const FKEY = 'banquet-found-local';
+  const fListeners = [];
+  let found = {}, foundStarted = false;
+  function emitFound() { fListeners.forEach(f => f(found)); }
+  function startFound() {
+    if (foundStarted) return; foundStarted = true;
+    if (mode === 'firebase') {
+      let raw = {};
+      const es = new EventSource(`${base}/${path}/found.json`);
+      es.addEventListener('put', e => { const m = JSON.parse(e.data); raw = setIn(raw, m.path, m.data) || {}; found = raw; emitFound(); });
+      es.addEventListener('patch', e => {
+        const m = JSON.parse(e.data);
+        Object.keys(m.data || {}).forEach(k => { raw = setIn(raw, (m.path === '/' ? '' : m.path) + '/' + k, m.data[k]) || {}; });
+        found = raw; emitFound();
+      });
+    } else {
+      try { found = JSON.parse(localStorage.getItem(FKEY)) || {}; } catch (e) { found = {}; }
+      addEventListener('storage', e => { if (e.key === FKEY) { try { found = JSON.parse(e.newValue) || {}; } catch (_) { found = {}; } emitFound(); } });
+    }
+  }
+  async function reportFound(login, npcId) {
+    if (mode === 'firebase') {
+      const res = await fetch(`${base}/${path}/found/${encodeURIComponent(login)}/${encodeURIComponent(npcId)}.json`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ '.sv': 'timestamp' })
+      });
+      return res.ok;
+    }
+    found = JSON.parse(JSON.stringify(found));
+    (found[login] = found[login] || {})[npcId] = Date.now();
+    localStorage.setItem(FKEY, JSON.stringify(found)); emitFound();
+    return true;
+  }
+  async function clearFound(pin) {
+    if (mode === 'firebase') {
+      const res = await fetch(`${base}/${path}.json`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ k: writeKey(pin), pin: String(pin || ''), found: null })
+      });
+      if (!res.ok) throw new Error('清除失敗：PIN 不對，或 Firebase 規則尚未更新');
+      return;
+    }
+    found = {}; localStorage.setItem(FKEY, '{}'); emitFound();
+  }
+  // 每位 NPC 被幾組人找到
+  function foundCounts(f) {
+    const c = {};
+    Object.values(f || {}).forEach(byNpc => Object.keys(byNpc || {}).forEach(id => { c[id] = (c[id] || 0) + 1; }));
+    return c;
   }
 
   function remainingMs(timer) {
@@ -100,7 +154,9 @@
     get pub() { return pub; },
     get status() { return status; },
     subscribe(f) { listeners.push(f); f(pub, status); },
-    publish, remainingMs, fmt
+    subscribeFound(f) { startFound(); fListeners.push(f); f(found); },
+    get found() { return found; },
+    publish, remainingMs, fmt, reportFound, clearFound, foundCounts
   };
 
   mode === 'firebase' ? startFirebase() : startLocal();

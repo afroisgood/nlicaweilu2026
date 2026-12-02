@@ -139,8 +139,9 @@
       const r = 33;
       const x = 50 + r * Math.cos(a), y = 50 + r * Math.sin(a);
       const label = d.hidden ? '' : `<span class="plate-label">${d.npc.dish}</span>`;
+      const badge = d.badge ? `<span class="seat-badge">${d.badge}</span>` : '';
       return `<div class="seat ${d.hidden ? 'empty' : 'served'} ${d.fresh ? 'fresh' : ''}" style="left:${x}%;top:${y}%">
-        ${plate(d.npc, { hidden: d.hidden, star: d.star })}${label}</div>`;
+        ${plate(d.npc, { hidden: d.hidden, star: d.star })}${badge}${label}</div>`;
     }).join('');
     return `<div class="banquet" style="--size:${size}px">
       <div class="tablecloth"></div>

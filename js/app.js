@@ -67,6 +67,7 @@
   }
 
   let pub = SYNC.pub, syncStatus = SYNC.status, lastRound = null;
+  let foundAll = {};
   let freshDish = null;
 
   function activeRound() {
@@ -228,12 +229,24 @@
     </details>`;
   }
 
+  // 全場大桌：任何人找到 NPC，那道菜就上桌；自己親手上的菜標 ⭐
+  function sharedTableHtml() {
+    const counts = SYNC.foundCounts(foundAll), p = P();
+    const ids = allNpcIds();
+    const dishes = ids.map(id => ({
+      npc: npc(id),
+      hidden: !counts[id] && !p.found[id],
+      star: !!p.found[id],
+      badge: (counts[id] || (p.found[id] ? 1 : 0)) ? (counts[id] || 1) + ' 人' : ''
+    }));
+    const served = dishes.filter(d => !d.hidden).length, mine = ids.filter(id => p.found[id]).length;
+    return `${A.table(dishes, { size: Math.min(380, innerWidth - 24), center: `全場大桌<br><small style="font-size:.7em;color:var(--black)">${served}/${ids.length} 道</small>` })}
+      <p class="count-line">全場已上 <b>${served}</b> / ${ids.length} 道菜${mine ? `，你親手上了 <b>${mine}</b> 道 ⭐` : ''}</p>`;
+  }
   function tableSection() {
-    const m = me(), dishes = tableDishes();
-    const served = dishes.filter(d => !d.hidden).length;
-    return `<h2 class="title" style="font-size:30px;margin:40px 0 0">我的桌</h2>
-      ${A.table(dishes, { size: Math.min(380, innerWidth - 24), center: `${esc(m.short)}<br><small style="font-size:.7em;color:var(--black)">${served}/${dishes.length} 道</small>` })}
-      <p class="count-line">已上 <b>${served}</b> 道菜</p>`;
+    return `<h2 class="title" style="font-size:30px;margin:40px 0 0">全場大桌</h2>
+      <p class="muted" style="margin:14px 0 0">大家找到的 NPC 都會上到這張桌上，一起把它上滿！</p>
+      <div id="sharedTable">${sharedTableHtml()}</div>`;
   }
 
   function playerPanel(round) {
@@ -410,6 +423,7 @@
       return fail(r.id === activeRound().id ? '這位不是你這輪要找的 NPC，回第 1 步再看看線索！' : `這位 NPC 是${r.name}的，到時候再找他！`);
     }
     P().found[id] = { t: Date.now() };
+    reportMine();
     S.tab = r.id;
     setStep(r, 5);
     freshDish = id;
@@ -482,6 +496,24 @@
       el.textContent = ms <= 0 ? '探索時間到！' : '探索倒數 ' + SYNC.fmt(ms);
     }
   }, 1000);
+
+  // 把自己找到的 NPC 回報到全場大桌（沒連上網時，之後收到更新會再補送）
+  const reporting = {};
+  function reportMine() {
+    if (!S.login || !me()) return;
+    const mineOnline = foundAll[S.login] || {};
+    Object.keys(P().found).forEach(id => {
+      if (mineOnline[id] || reporting[id]) return;
+      reporting[id] = true;
+      SYNC.reportFound(S.login, id).catch(() => {}).finally(() => setTimeout(() => { delete reporting[id]; }, 15000));
+    });
+  }
+  SYNC.subscribeFound(f => {
+    foundAll = f;
+    const el = document.getElementById('sharedTable');
+    if (el) el.innerHTML = sharedTableHtml();
+    reportMine();
+  });
 
   render();
 

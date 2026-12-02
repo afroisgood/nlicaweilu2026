@@ -18,6 +18,7 @@
     if (i !== cur) {
       cur = i;
       stage.innerHTML = `<div class="slide">${slides[cur].html()}</div><div class="mini-clock hidden" id="miniClock"></div>`;
+      if (typeof found !== 'undefined') window.renderBigTables(stage, found);
     }
     revealed = !!reveal;
     stage.querySelectorAll('.reveal-target').forEach(el => el.classList.toggle('hide', !revealed));
@@ -40,6 +41,10 @@
     }
   }
   setInterval(tick, 250);
+
+  // 全場大桌：有人找到 NPC 就即時上菜
+  let found = {};
+  SYNC.subscribeFound(f => { found = f; window.renderBigTables(stage, found); });
 
   // 遙控
   const dot = document.getElementById('status');

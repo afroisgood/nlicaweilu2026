@@ -23,23 +23,35 @@
 ## Firebase 設定（讓主控台能遙控大螢幕和手機）
 
 1. 到 Firebase 主控台 → 你的專案 → **Realtime Database** → 建立資料庫（地區選新加坡 `asia-southeast1`，以「鎖定模式」開始）。
-2. 到「規則」分頁，貼上以下內容，把 `你的PIN` 換成你自己決定的數字，按「發布」：
+2. 到「規則」分頁，貼上以下內容，把 `你的PIN` 換成你的主控 PIN（保留後面的冒號），按「發布」：
 
    ```json
    {
      "rules": {
        "banquet1204": {
-         ".write": "newData.child('pin').val() === '你的PIN'",
-         "pub": { ".read": true }
+         ".write": "newData.child('k').isString() && newData.child('k').val().beginsWith('你的PIN:') && newData.child('k').val() !== data.child('k').val()",
+         "pub": { ".read": true },
+         "found": {
+           ".read": true,
+           "$login": {
+             "$npc": {
+               ".write": "!data.exists() && newData.isNumber()",
+               ".validate": "$login.matches(/^[A-Z]{2}[0-9]{2}$/)"
+             }
+           }
+         }
        }
      }
    }
    ```
 
+   - 主控台每次操作都會送出一組以 PIN 開頭、每次都不同的金鑰，只有知道 PIN 的人能遙控大螢幕。
+   - 參加者的手機只能在 `found` 底下新增「我找到了某位 NPC」的紀錄（全場大桌），不能修改或刪除。
+
 3. 複製資料庫網址（像 `https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app`），填進 `js/config.js` 的 `dbUrl`。
 4. 主持人打開 `control.html`，輸入同一組 PIN，就可以開始遙控。
 
-PIN 只存在 Firebase 規則和主持人的手機裡，不會出現在網站原始碼中；大家的手機只能讀取，不能改。
+PIN 只存在 Firebase 規則和主持人的手機裡，不會出現在網站原始碼中。
 
 沒有設定 Firebase 時，主控台只能遙控「同一台電腦、同一個瀏覽器」開的大螢幕（測試用）。
 
