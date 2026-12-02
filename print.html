@@ -54,7 +54,7 @@
     <ul>
       <li>前幾頁是<b>紙本密碼紙條</b>：沿虛線裁開，報到時發給大家。掃紙條上的 QR Code 會直接登入。</li>
       <li>單位依人數印多張（同一組密碼）；個人每人一張。</li>
-      <li>網站上只放遮蔽過的姓名。<b>可以直接點紙條上的名字改成全名</b>再列印（只存在這台電腦，不會上傳）。</li>
+      <li>如果名字要修改，可以直接點紙條上的名字編輯再列印（只存在這台電腦，不會上傳）。</li>
       <li>後面是 <b>NPC 駐點立牌</b>：每位 NPC 一張 A4，沿虛線對折，上半部朝玩家（只寫角色），下半部是暗號與小抄。</li>
     </ul>
   </div>
@@ -67,7 +67,7 @@
     document.getElementById('defs').innerHTML = A.defs;
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const base = new URL('./', location.href).href;
-    const NKEY = 'print-names';
+    const NKEY = 'print-names-v2';
     const names = JSON.parse(localStorage.getItem(NKEY) || '{}');
     const qr = text => { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); };
 

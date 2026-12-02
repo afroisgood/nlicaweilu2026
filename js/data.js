@@ -27,19 +27,19 @@ window.GAME = {
     { id: 'star', name: '星辰花園', short: '星辰花園', members: 2, login: 'KJ85' }
   ],
 
-  // 個人報名者：每人一組紙本登入密碼（網頁上只放遮蔽過的名字）
+  // 個人報名者：每人一組紙本登入密碼
   people: [
-    { id: 'p01', name: '宋淑O', login: 'CB22' },
-    { id: 'p02', name: '張O', login: 'JE52' },
-    { id: 'p03', name: '林宜O', login: 'MT33' },
-    { id: 'p04', name: '卓O', login: 'ND87' },
-    { id: 'p05', name: '楊培O', login: 'UU68' },
-    { id: 'p06', name: '范新O', login: 'UW69' },
-    { id: 'p07', name: '林庭O', login: 'WJ94' },
-    { id: 'p08', name: '黃映O', login: 'XN32' },
-    { id: 'p09', name: '楊庭O', login: 'YM22' },
-    { id: 'p10', name: '葉士O', login: 'ZF73' },
-    { id: 'p11', name: '邱珮O', login: 'AT59' }
+    { id: 'p01', name: '宋淑萱', login: 'CB22' },
+    { id: 'p02', name: '張伊', login: 'JE52' },
+    { id: 'p03', name: '林宜萱', login: 'MT33' },
+    { id: 'p04', name: '卓芸', login: 'ND87' },
+    { id: 'p05', name: '楊培均', login: 'UU68' },
+    { id: 'p06', name: '范新玉', login: 'UW69' },
+    { id: 'p07', name: '林庭萱', login: 'WJ94' },
+    { id: 'p08', name: '黃映萱', login: 'XN32' },
+    { id: 'p09', name: '楊庭瑜', login: 'YM22' },
+    { id: 'p10', name: '葉士源', login: 'ZF73' },
+    { id: 'p11', name: '邱珮容', login: 'AT59' }
   ],
 
   // NPC（每個地方團隊）
