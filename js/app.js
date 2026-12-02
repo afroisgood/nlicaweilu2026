@@ -134,8 +134,8 @@
           <ol class="steps">
             <li>共 ${G.rounds.length} 輪。每輪有幾個單位當 <b>NPC</b>，守在駐點等人來找。</li>
             <li>其他人當<b>玩家</b>，每輪<b>只要找到 1 位 NPC</b>：看手機上的線索卡，猜猜是誰。</li>
-            <li>找到後問他手機上的<b>任務題目</b>，聊完跟他要<b>暗號</b>，輸入就<b>上一道菜</b>！</li>
-            <li>用一句話<b>記下他的回答</b>，情報大公開時分享。最後打包菜尾帶回家！</li>
+            <li>找到後問他手機上的<b>任務題目</b>，用一句話<b>記下他的回答</b>。</li>
+            <li>把筆記給 NPC 看，跟他要<b>暗號</b>，輸入就<b>上一道菜</b>！最後打包菜尾帶回家。</li>
           </ol>
         </div>
         ${footer()}
@@ -164,19 +164,18 @@
   }
 
   // ---------- 一步一頁的任務流程 ----------
-  const PLAYER_STEPS = ['看線索', '找到 NPC', '輸入暗號', '記下答案', '任務完成'];
+  const PLAYER_STEPS = ['看線索', '找到 NPC', '記下答案', '輸入暗號', '任務完成'];
   const NPC_STEPS = ['就位', '等玩家來', '給暗號', '情報大公開'];
 
   const stepKey = round => `${S.login}:${round.id}`;
   function playerStep(round) {
     const p = P(), t = targetOf(S.login, round);
-    const found = !!p.found[t], answered = !!p.notes[t];
+    const found = !!p.found[t], noted = !!p.notes[t];
     S.steps = S.steps || {};
     let st = S.steps[stepKey(round)] || 1;
-    if (!found) st = Math.min(st, 3);          // 還沒輸入暗號，最多到第 3 步
-    else if (st < 4) st = 4;                   // 已上菜，直接到答題
-    if (!answered) st = Math.min(st, 4);       // 還沒答題，不能跳到完成
-    return st;
+    if (found) return st === 3 ? 3 : 5;        // 已上菜：停在完成頁（可回去改筆記）
+    if (!noted) return Math.min(st, 3);        // 還沒記下答案，最多到第 3 步
+    return Math.min(st, 4);                    // 記好答案，才能輸入暗號
   }
   function npcStep(round) {
     S.steps = S.steps || {};
@@ -240,7 +239,7 @@
   function playerPanel(round) {
     const p = P(), t = targetOf(S.login, round);
     const n = npc(t), q = questionFor(t);
-    const note = p.notes[t] || '', answered = !!note;
+    const note = p.notes[t] || '', found = !!p.found[t];
     const st = playerStep(round);
     const stations = round.npcs.map(id => G.npcs[id].station).join('、');
     const L = PLAYER_STEPS;
@@ -255,14 +254,26 @@
       `<p>找到你猜的 NPC，先打聲招呼、自我介紹，然後問他：</p>
        <p class="ask">${esc(q)}</p>
        <ul class="tips">
-         <li>仔細聽他的故事，等一下要用一句話記下來</li>
+         <li>仔細聽他的故事，下一步要用一句話記下來</li>
          <li>可以多聊聊他們今年做了什麼</li>
          <li>找錯人也沒關係，NPC 會告訴你該去哪</li>
        </ul>`,
-      `${navBtn(1, '← 再看一次線索', 'ghost')}${navBtn(3, '問完了，拿到暗號 →', 'pink')}`);
+      `${navBtn(1, '← 再看一次線索', 'ghost')}${navBtn(3, '問完了，記下答案 →', 'pink')}`);
 
-    if (st === 3) return stepPage(round, L, 3, '輸入 NPC 給的暗號',
-      `<p>聊完之後，跟 NPC 要 <b>4 位數暗號</b>，輸入後按「上菜！」。</p>
+    if (st === 3) return stepPage(round, L, 3, '用一句話記下他的回答',
+      `<p class="muted" style="margin:0">你問的問題：</p>
+       <p class="ask">${esc(q)}</p>
+       <p style="margin:10px 0 6px;font-weight:700">他們怎麼回答？用一句話記下來：</p>
+       <textarea class="note-input" id="noteInput" maxlength="120" rows="3" placeholder="例如：最難染的是藍色，要試好幾十次">${esc(note)}</textarea>
+       <div class="msg" id="noteMsg"></div>
+       <p class="muted">寫好後把手機給 NPC 看，他確認後就會給你暗號。</p>`,
+      found
+        ? `<button class="btn pink block" id="noteBtn">更新筆記 →</button>`
+        : `${navBtn(2, '← 上一步', 'ghost')}<button class="btn pink" id="noteBtn">記好了，要暗號 →</button>`);
+
+    if (st === 4) return stepPage(round, L, 4, '給 NPC 看筆記，輸入暗號',
+      `<p>把手機上的筆記給 NPC 看，他確認後會給你 <b>4 位數暗號</b>，輸入後按「上菜！」。</p>
+       <p class="ask" style="font-size:16px">${esc(q)}<br>→ ${esc(note)}</p>
        <div id="codeCard">
          <div class="code-row">
            <input class="code-input" id="codeInput" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
@@ -270,28 +281,20 @@
          </div>
          <div class="msg" id="codeMsg"></div>
        </div>`,
-      navBtn(2, '← 上一步', 'ghost'));
+      navBtn(3, '← 修改筆記', 'ghost'));
 
-    if (st === 4) return stepPage(round, L, 4, '用一句話記下他的回答',
+    return stepPage(round, L, 5, `🎉 ${round.name}任務完成！`,
       `<div class="found-head" style="margin-bottom:10px">
          ${A.plate(n)}
          <div><div class="muted">你找到的是</div><div class="role">${esc(n.role)}</div>
          <div class="unit">${esc(n.unit)}｜🍽 ${esc(n.dish)}</div></div>
        </div>
-       <p class="muted" style="margin:0">你問的問題：</p>
-       <p class="ask">${esc(q)}</p>
-       <p style="margin:10px 0 6px;font-weight:700">他們怎麼回答？用一句話記下來（情報大公開時會用到）：</p>
-       <textarea class="note-input" id="noteInput" maxlength="120" rows="3" placeholder="例如：最難染的是藍色，要試好幾十次">${esc(note)}</textarea>
-       <div class="msg" id="noteMsg"></div>`,
-      `<button class="btn pink block" id="noteBtn">${answered ? '更新並繼續 →' : '記下來，完成任務 →'}</button>`);
-
-    return stepPage(round, L, 5, `🎉 ${round.name}任務完成！`,
-      `<p>回座位邊吃邊等<b>情報大公開</b>。主持人問「找到<b>${esc(n.role)}</b>的玩家」時，就舉手分享你問到的情報：</p>
+       <p>回座位邊吃邊等<b>情報大公開</b>。主持人問「找到<b>${esc(n.role)}</b>的玩家」時，就舉手分享你問到的情報：</p>
        <p class="ask">${esc(q)}<br>→ ${esc(note)}</p>
        ${intelBlock(n)}
        ${tableSection()}
        <div class="center" style="margin-top:14px"><button class="btn pink" id="toMenu">📜 看菜單．打包菜尾</button></div>`,
-      navBtn(4, '← 修改我的筆記', 'ghost'));
+      navBtn(3, '← 修改我的筆記', 'ghost'));
   }
 
   function npcPanel(round) {
@@ -316,9 +319,10 @@
        <details style="margin-top:10px"><summary style="font-weight:900">你們的小抄（報名表內容）</summary>${intelBlock(n, true)}</details>`,
       `${navBtn(1, '← 上一步', 'ghost')}${navBtn(3, '下一步 →', 'pink')}`);
 
-    if (st === 3) return stepPage(round, L, 3, '聊完，把暗號告訴玩家',
-      `<div class="big-code">${esc(n.code)}</div>
-       <p>玩家輸入暗號後，才能記下你們的回答。可以直接把這個畫面給他看。</p>`,
+    if (st === 3) return stepPage(round, L, 3, '看過玩家的筆記，再給暗號',
+      `<p>玩家會把手機上記下的答案給你們看，確認他有認真聽完，再把暗號告訴他：</p>
+       <div class="big-code">${esc(n.code)}</div>
+       <p class="muted">也可以直接把這個畫面給他看。</p>`,
       `${navBtn(2, '← 看題目', 'ghost')}${navBtn(4, '下一步 →', 'pink')}`);
 
     return stepPage(round, L, 4, '情報大公開',
@@ -383,8 +387,9 @@
       const msg = document.getElementById('noteMsg');
       if (v.length < 2) { msg.className = 'msg err'; msg.textContent = '寫一句話就好，記下他們的回答吧！'; return; }
       const round = activeRound(), t = targetOf(S.login, round);
-      P().notes[t] = v; setStep(round, 5);
-      toast('記下來了！任務完成 🎉');
+      const done = !!P().found[t];
+      P().notes[t] = v; setStep(round, done ? 5 : 4);
+      toast(done ? '筆記更新了！' : '記好了！把筆記給 NPC 看，跟他要暗號');
       render(); scrollTo(0, 0);
     };
   }
@@ -402,11 +407,11 @@
     if (P().found[id]) return fail(`「${G.npcs[id].dish}」已經上過桌了！`);
     const r = G.rounds.find(x => x.npcs.includes(id));
     if (targetOf(S.login, r) !== id) {
-      return fail(r.id === activeRound().id ? '這位不是你這輪要找的 NPC，回上一步再看看線索！' : `這位 NPC 是${r.name}的，到時候再找他！`);
+      return fail(r.id === activeRound().id ? '這位不是你這輪要找的 NPC，回第 1 步再看看線索！' : `這位 NPC 是${r.name}的，到時候再找他！`);
     }
     P().found[id] = { t: Date.now() };
     S.tab = r.id;
-    setStep(r, 4);
+    setStep(r, 5);
     freshDish = id;
     toast(`上菜！${G.npcs[id].dish} 🍽`);
     render(); scrollTo(0, 0);
