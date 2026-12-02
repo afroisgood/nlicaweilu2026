@@ -37,7 +37,7 @@
     .top .st { background: var(--black); color: var(--yellow); font-weight: 900; font-size: 8mm; padding: 1mm 6mm; border-radius: 99px; margin-top: 3mm; }
     .fold { position: absolute; left: 0; right: 0; top: 148.5mm; border-top: 1mm dashed var(--black); }
     .fold span { position: absolute; right: 6mm; top: -5mm; background: var(--yellow); font-size: 3.5mm; font-weight: 700; padding: 0 2mm; }
-    .bottom { background: var(--cream); font-size: 4.2mm; line-height: 1.55; }
+    .bottom { background: var(--cream); font-size: 3.5mm; line-height: 1.45; padding-top: 9mm; }
     .bottom h2 { margin: 0; color: var(--purple); font-size: 7mm; }
     .bottom .code { font-size: 20mm; font-weight: 900; letter-spacing: .15em; line-height: 1; margin: 2mm 0; }
     .bottom ul { margin: 1mm 0; padding-left: 5mm; }
@@ -111,10 +111,8 @@
             <div>
               <div class="kk">玩家拿到的線索</div>
               <ul>${n.clues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
-              <div class="kk">玩家會問你們</div>
-              <ul>${n.tasks.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-              <div class="kk">玩家要回答的情報題</div>
-              <div>${esc(n.quiz.q)}（答案：${esc(n.quiz.options[n.quiz.answer])}）</div>
+              <div class="kk">玩家會問你們（每人分到其中一題）</div>
+              <ol style="margin:1mm 0;padding-left:5mm">${n.questions.map(q => `<li>${esc(q.q)}<br><b>✔ ${esc(q.options[q.answer])}</b></li>`).join('')}</ol>
             </div>
           </div>
         </div>

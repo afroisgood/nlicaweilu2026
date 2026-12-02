@@ -49,6 +49,15 @@
   const isNpcIn = round => me().type === 'unit' && round.npcs.includes(me().id);
   const roundById = id => G.rounds.find(r => r.id === id);
 
+  // 每個人對每位 NPC 分到不同的題目（依登入密碼輪流分配，讓同一題分散給不同的人）
+  const LOGINS = [...G.units.map(u => u.login), ...G.people.map(p => p.login)];
+  function questionFor(id) {
+    const qs = G.npcs[id].questions;
+    const i = Math.max(0, LOGINS.indexOf(S.login));
+    const k = allNpcIds().indexOf(id);
+    return qs[(i + k * 2) % qs.length];
+  }
+
   let pub = SYNC.pub, syncStatus = SYNC.status, lastRound = null;
   let freshDish = null;
 
@@ -76,7 +85,7 @@
       return {
         npc: npc(id), own,
         hidden: !(found || own),
-        star: found && p.quiz[id] === G.npcs[id].quiz.answer,
+        star: found && p.quiz[id] === questionFor(id).answer,
         fresh: freshDish === id
       };
     });
@@ -162,7 +171,7 @@
 
   function foundCard(id) {
     const n = npc(id), p = P();
-    const answered = id in p.quiz, q = n.quiz;
+    const answered = id in p.quiz, q = questionFor(id);
     return `<div class="card" id="found-${id}">
       <span class="tag green">已上菜</span>
       <div class="found-head">
@@ -173,11 +182,10 @@
           <div class="unit">${esc(n.unit)}</div>
         </div>
       </div>
-      <h3 style="margin-top:14px">情報任務：當面問問他們</h3>
-      <ul class="tasks">${n.tasks.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
       <div class="quiz" data-quiz="${id}">
-        <h3>聊完了嗎？情報確認</h3>
-        <p style="font-weight:700">${esc(q.q)}</p>
+        <h3 style="margin-top:14px">你的情報任務：當面問問他們</h3>
+        <p class="ask">${esc(q.q)}</p>
+        <p class="muted" style="margin:0">聽完 NPC 的回答，選出正確答案（只有一次機會）：</p>
         <div class="opts">
           ${q.options.map((o, i) => {
             let cls = '';
@@ -256,8 +264,8 @@
       </div>
       <div class="card">
         <h2>玩家會問你們</h2>
-        <ul class="tasks">${n.tasks.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-        <p class="muted">玩家聊完要回答這題：「${esc(n.quiz.q)}」——記得讓他們聽到答案喔！</p>
+        <p class="muted">每位玩家會分到下面其中一題，請把答案告訴他們（✔ 是正確答案）：</p>
+        <ul class="tasks">${n.questions.map(q => `<li>${esc(q.q)}<br><span style="color:var(--dgreen)">✔ ${esc(q.options[q.answer])}</span></li>`).join('')}</ul>
       </div>
       <div class="card">
         <h2>你們的小抄</h2>
@@ -323,7 +331,7 @@
       box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
         const id = box.dataset.quiz;
         P().quiz[id] = +b.dataset.i; save();
-        const ok = +b.dataset.i === G.npcs[id].quiz.answer;
+        const ok = +b.dataset.i === questionFor(id).answer;
         toast(ok ? `招牌菜！${G.npcs[id].dish} ⭐` : '答錯了，沒關係，菜還是在桌上！');
         const y = scrollY; render(); scrollTo(0, y);
       });

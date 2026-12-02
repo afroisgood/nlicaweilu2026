@@ -256,3 +256,4 @@ button { cursor: pointer; }
 .tab-btn small { display: block; font-size: 12px; font-weight: 700; color: #6b5e4c; }
 .tab-btn.on { background: var(--purple); color: #fff; box-shadow: 3px 3px 0 var(--black); }
 .tab-btn.on small { color: var(--yellow); }
+.quiz .ask { font-weight: 900; font-size: 20px; line-height: 1.45; background: var(--yellow); border: 2px solid var(--black); border-radius: 14px; padding: 10px 12px; margin: 8px 0; }
