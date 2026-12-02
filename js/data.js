@@ -7,9 +7,9 @@ window.GAME = {
   date: '12.4 FRI. 18:30–20:40',
   venue: '豐田大同戲院',
 
-  // 兩輪：每輪 3 個單位當 NPC，其他單位與所有個人當玩家
+  // 兩輪：每輪 3～4 個單位當 NPC，其他單位與所有個人當玩家
   rounds: [
-    { id: 1, name: '第一輪', theme: '開桌', npcs: ['nushi', 'xiulin', 'fern'] },
+    { id: 1, name: '第一輪', theme: '開桌', npcs: ['nushi', 'xiulin', 'fern', 'star'] },
     { id: 2, name: '第二輪', theme: '壓軸', npcs: ['tea', 'vitality', 'bando'] }
   ],
 
@@ -23,7 +23,8 @@ window.GAME = {
     { id: 'fern', name: '蕨境有光藝文工作室', short: '蕨境有光', members: 1, login: 'ZN57' },
     { id: 'tea', name: '舞鶴茶韻．族群共生', short: '舞鶴茶韻', members: 2, login: 'TJ46' },
     { id: 'vitality', name: '活力班', short: '活力班', members: 2, login: 'VA68' },
-    { id: 'bando', name: '伴多 bando Studio', short: '伴多', members: 3, login: 'DB47' }
+    { id: 'bando', name: '伴多 bando Studio', short: '伴多', members: 3, login: 'DB47' },
+    { id: 'star', name: '星辰花園', short: '星辰花園', members: 2, login: 'KJ85' }
   ],
 
   // 個人報名者：每人一組紙本登入密碼（網頁上只放遮蔽過的名字）
@@ -37,7 +38,8 @@ window.GAME = {
     { id: 'p07', name: '林庭O', login: 'WJ94' },
     { id: 'p08', name: '黃映O', login: 'XN32' },
     { id: 'p09', name: '楊庭O', login: 'YM22' },
-    { id: 'p10', name: '葉士O', login: 'ZF73' }
+    { id: 'p10', name: '葉士O', login: 'ZF73' },
+    { id: 'p11', name: '邱珮O', login: 'AT59' }
   ],
 
   // NPC（每個地方團隊）
@@ -185,6 +187,31 @@ window.GAME = {
         motto: '先報名再說。'
       },
       intro: '今晚的地主隊——就在大同戲院裡。'
+    },
+    star: {
+      unit: '星辰花園',
+      role: '觀星農夫', dish: '米花甘露', dishNote: '自家種的米做成的發酵飲品',
+      art: 'starfarm', color: 'green',
+      code: '6820', station: '駐點 D',
+      clues: ['在大山腳下種田，也去山裡採集', '稻米、香草、檸檬', '把米變成一杯會冒泡的飲料'],
+      // 每位玩家會被分配到其中一題（依登入密碼輪流分配）
+      questions: [
+        { q: '星辰花園在哪裡種田？', options: ['玉里', '壽豐大山腳下', '新城', '光復'], answer: 1 },
+        { q: '他們實踐的是哪一種農法？', options: ['慣行農法', '水耕栽培', 'BD 農法（生物動力農法）', '無土栽培'], answer: 2 },
+        { q: '他們今年開發的新產品「米花甘露」是什麼？', options: ['米做的發酵飲品', '花草茶', '米餅乾', '檸檬汽水'], answer: 0 },
+        { q: '除了種稻，他們還種了什麼？', options: ['咖啡和可可', '香草和檸檬', '茶葉', '玉米'], answer: 1 },
+        { q: '他們天馬行空，想在社區開一間什麼店？', options: ['民宿', '豐富野蔬店', '咖啡廳', '腳踏車店'], answer: 1 }
+      ],
+      intel: {
+        summary: '在壽豐大山腳下實踐 BD 農法與採集生活的農夫，種稻、香草、檸檬等等。',
+        proud: '今年開發了新產品「米花甘露」——用自己種的米做成的發酵飲品。',
+        pain: '（報名表沒有填——今晚現場問問他們！）',
+        works: '自己種的米、米花甘露（米的發酵飲品）',
+        dream: '在豐盛書店旁邊開一間「豐富野蔬店」。',
+        partner: '（現場問問他們！）',
+        contact: 'FB「星辰花園」（lejardinastral）'
+      },
+      intro: '在壽豐大山腳下種稻、種香草，也過著採集生活的農夫。'
     }
   }
 };

@@ -105,6 +105,12 @@
       <path fill="${C.purple}" d="M20 72 C20 56 44 56 44 72Z"/>
       <path fill="${C.pink}" d="M36 72 C36 52 64 52 64 72Z"/>
       <path fill="${C.orange}" d="M56 72 C56 56 80 56 80 72Z"/>`,
+    starfarm: `
+      <path fill="${C.dgreen}" d="M22 50 H78 C78 68 66 78 50 78 C34 78 22 68 22 50Z"/>
+      ${[[34,46],[42,42],[50,45],[58,41],[66,46],[46,38],[56,36]].map(([x,y]) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="2.6" fill="${C.cream}" transform="rotate(-20 ${x} ${y})"/>`).join('')}
+      <path fill="${C.yellow}" d="${burstPath(30, 24, 9, 4, 5)}"/>
+      <path fill="${C.pink}" d="${burstPath(70, 22, 7, 3, 5)}"/>
+      <circle cx="52" cy="20" r="2.5" fill="${C.orange}"/>`,
     mystery: `
       <path fill="${C.black}" d="M20 48 H80 C80 68 66 80 50 80 C34 80 20 68 20 48Z"/>
       <path fill="${C.pink}" d="${burstPath(50, 34, 16, 9, 10)}"/>

@@ -49,8 +49,8 @@ window.buildSlides = function () {
       ${deco()}
       <div class="vlabel s-vlabel">與會單位介紹</div>
       <h1 class="s-title small">今晚入席的夥伴</h1>
-      <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:110px;margin-right:60px;gap:30px">
-        ${G.units.map(u => `<div class="ucard" style="font-size:44px;padding:26px">${esc(u.name)}<small>${u.members} 位夥伴</small></div>`).join('')}
+      <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:90px;margin-right:60px;gap:24px">
+        ${G.units.map(u => `<div class="ucard" style="font-size:34px;padding:22px">${esc(u.name)}<small>${u.members} 位夥伴</small></div>`).join('')}
       </div>
       <div class="big-text" style="margin-top:40px;font-size:36px">還有 <span style="color:var(--pink)">${G.people.length} 位</span>個人報名的旅人，一起入席！</div>`
   });
@@ -72,7 +72,7 @@ window.buildSlides = function () {
       <div class="vlabel s-vlabel">遊戲規則</div>
       <h1 class="s-title small">誰是我的 NPC？</h1>
       <ol class="big-steps" style="margin-top:60px;max-width:1250px">
-        <li>共 ${G.rounds.length} 輪，每輪 ${G.rounds[0].npcs.length} 個單位當 <span style="color:var(--pink)">NPC</span>，守在駐點等人來找
+        <li>共 ${G.rounds.length} 輪，每輪 ${G.rounds.map(r => r.npcs.length).join('～')} 個單位當 <span style="color:var(--pink)">NPC</span>，守在駐點等人來找
           <small>手機會自動告訴你：這一輪你是 NPC 還是玩家</small></li>
         <li>其他人當玩家，每輪只要找到 <span style="color:var(--pink)">1 位 NPC</span>
           <small>手機上有線索卡，看關鍵字猜猜你要找的是誰</small></li>

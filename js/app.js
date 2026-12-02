@@ -133,7 +133,7 @@
         <div class="card">
           <span class="tag">怎麼玩</span>
           <ol class="steps">
-            <li>共 ${G.rounds.length} 輪。每輪有 ${G.rounds[0].npcs.length} 個單位當 <b>NPC</b>，守在駐點等人來找。</li>
+            <li>共 ${G.rounds.length} 輪。每輪有幾個單位當 <b>NPC</b>，守在駐點等人來找。</li>
             <li>其他人當<b>玩家</b>，每輪<b>只要找到 1 位 NPC</b>：看手機上的線索卡，猜猜是誰。</li>
             <li>找到後問他手機上的<b>任務題目</b>，聊完跟他要<b>暗號</b>，輸入就<b>上一道菜</b>！</li>
             <li>回答選擇題，答對升級成<b>招牌菜</b>。最後打包菜尾帶回家！</li>
@@ -221,7 +221,7 @@
     const I = n.intel;
     const rows = [
       ['他們在做什麼', I.summary], ['今年最得意', I.proud], ['今年最血淚', I.pain],
-      ['代表作品', I.works], ['他們的口號', I.motto], ['想對大家說', I.wish],
+      ['代表作品', I.works], ['天馬行空的計畫', I.dream], ['他們的口號', I.motto], ['想對大家說', I.wish],
       ['想合作的對象', I.partner], ['去哪裡認識他們', I.contact]
     ].filter(r => r[1]);
     return `<details class="intel" ${open ? 'open' : ''} style="margin-top:12px">
