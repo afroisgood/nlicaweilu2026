@@ -55,6 +55,17 @@ window.buildSlides = function () {
       <div class="big-text" style="margin-top:40px;font-size:36px">還有 <span style="color:var(--pink)">${G.people.length} 位</span>個人報名的旅人，一起入席！</div>`
   });
 
+  S.push({
+    label: '旅人名單', round: 0, html: () => `
+      ${deco()}
+      <div class="vlabel s-vlabel">與會單位介紹</div>
+      <h1 class="s-title small">一起入席的旅人</h1>
+      <p class="big-text" style="font-size:30px;margin-top:40px">個人報名的 <span style="color:var(--pink)">${G.people.length} 位</span>旅人，今晚兩輪都是玩家！</p>
+      <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:26px;margin-right:60px;gap:22px">
+        ${G.people.map(p => `<div class="ucard squad" style="font-size:46px;padding:20px 24px;text-align:center">${esc(p.name)}</div>`).join('')}
+      </div>`
+  });
+
   G.units.forEach((u, i) => S.push({
     label: `單位介紹：${u.short}`, round: 0, html: () => `
       ${deco()}
