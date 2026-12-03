@@ -16,6 +16,24 @@ window.GAME = {
   // 每輪探索時間（分鐘），主控台的倒數預設值
   exploreMinutes: 12,
 
+  // 示範模式：任何人輸入 DEMO 就能跟「示範總鋪師」走一遍，不會算進全場大桌
+  demo: {
+    login: 'DEMO',
+    npc: {
+      unit: '地方實踐大圍爐（示範）',
+      role: '示範總鋪師', dish: '圍爐佛跳牆', dishNote: '示範用的一道菜',
+      art: 'pot', color: 'orange',
+      code: '0000', station: '主持人身邊',
+      clues: ['今晚的總鋪師', '手上拿著麥克風', '就是主持人！'],
+      questions: ['今晚的辦桌，你最期待哪一道菜？'],
+      intel: {
+        summary: '這是示範用的 NPC。正式遊戲時，NPC 會是今晚入席的地方團隊。',
+        contact: '正式遊戲時，這裡會是團隊的聯絡方式'
+      },
+      intro: '示範用的 NPC'
+    }
+  },
+
   // 單位：紙本登入密碼（同單位的人共用一組）
   units: [
     { id: 'nushi', name: '女仕女事工坊', short: '女仕女事', members: 3, login: 'MF46' },

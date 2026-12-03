@@ -123,6 +123,11 @@
       <path d="M57 48 H73 M57 55 H73 M57 62 H70" stroke="${C.black}" stroke-width="2"/>
       <path fill="${C.orange}" d="M50 34 C44 26 48 18 52 12 C53 20 60 22 58 30 C57 34 54 36 50 34Z"/>
       <path fill="${C.yellow}" d="M50 33 C48 28 50 24 52 21 C53 26 56 28 54 31 C53 33 52 34 50 33Z"/>`,
+    pot: `
+      <path fill="${C.blue}" d="M22 46 H78 V64 C78 74 70 80 60 80 H40 C30 80 22 74 22 64Z"/>
+      <rect x="18" y="42" width="64" height="8" rx="4" fill="${C.black}"/>
+      <path d="M14 56 H22 M78 56 H86" stroke="${C.black}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M38 34 C34 28 42 24 38 16 M50 34 C46 28 54 24 50 16 M62 34 C58 28 66 24 62 16" fill="none" stroke="${C.pink}" stroke-width="3" stroke-linecap="round"/>`,
     mystery: `
       <path fill="${C.black}" d="M20 48 H80 C80 68 66 80 50 80 C34 80 20 68 20 48Z"/>
       <path fill="${C.pink}" d="${burstPath(50, 34, 16, 9, 10)}"/>

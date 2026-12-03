@@ -31,6 +31,7 @@
     if (u) return { type: 'unit', id: u.id, name: u.name, short: u.short, login: code };
     const p = G.people.find(x => x.login === code);
     if (p) return { type: 'person', id: p.id, name: '旅人 ' + p.name, short: p.name, login: code };
+    if (G.demo && code === G.demo.login) return { type: 'demo', id: 'demo', name: '示範旅人', short: '示範旅人', login: code };
     return null;
   }
 
@@ -44,7 +45,10 @@
 
   const me = () => findLogin(S.login);
   const P = () => { const p = (S.progress[S.login] = S.progress[S.login] || { found: {} }); p.notes = p.notes || {}; return p; };
-  const npc = id => Object.assign({ id }, G.npcs[id]);
+  const npc = id => Object.assign({ id }, G.npcs[id] || (id === 'demo' && G.demo ? G.demo.npc : {}));
+  // 示範模式：自成一輪，只有「示範總鋪師」一位 NPC，不寫入全場大桌
+  const DEMO_ROUND = { id: 99, name: '示範', theme: '試玩', npcs: ['demo'] };
+  const isDemo = () => !!(S.login && me() && me().type === 'demo');
   const allNpcIds = () => G.rounds.flatMap(r => r.npcs);
   const isNpcIn = round => me().type === 'unit' && round.npcs.includes(me().id);
   const roundById = id => G.rounds.find(r => r.id === id);
@@ -54,6 +58,7 @@
     return [...G.units.filter(u => !round.npcs.includes(u.id)).map(u => u.login), ...G.people.map(p => p.login)];
   }
   function targetOf(login, round) {
+    if (round.id === DEMO_ROUND.id) return 'demo';
     const i = playersOf(round).indexOf(login);
     return i < 0 ? null : round.npcs[(i + round.id) % round.npcs.length];
   }
@@ -62,6 +67,7 @@
     return playersOf(round).filter(l => targetOf(l, round) === id);
   }
   function questionFor(id, login = S.login) {
+    if (id === 'demo') return G.demo.npc.questions[0];
     const qs = G.npcs[id].questions;
     return qs[Math.max(0, matesOf(id).indexOf(login)) % qs.length];
   }
@@ -72,6 +78,7 @@
   let freshDish = null;
 
   function activeRound() {
+    if (isDemo()) return DEMO_ROUND;
     return roundById(S.tab) || roundById(pub.round) || G.rounds[0];
   }
 
@@ -129,6 +136,7 @@
             <button class="btn pink" id="loginBtn">入席</button>
           </div>
           <div class="msg" id="loginMsg"></div>
+          <p style="font-size:14px;margin-top:10px">想先試玩？輸入 <b>DEMO</b> 進入示範模式。</p>
         </div>
 
         <div class="card">
@@ -169,7 +177,7 @@
   const PLAYER_STEPS = ['看線索', '找到 NPC', '記下答案', '輸入暗號', '任務完成'];
   const NPC_STEPS = ['就位', '等玩家來', '給暗號', '情報大公開'];
 
-  const stepKey = round => `${S.login}:${round.id}`;
+  const stepKey = round => `${S.login}:${round.id}${isDemo() && S.demoNpc ? ':npc' : ''}`;
   function playerStep(round) {
     const p = P(), t = targetOf(S.login, round);
     const found = !!p.found[t], noted = !!p.notes[t];
@@ -255,11 +263,11 @@
     const n = npc(t), q = questionFor(t);
     const note = p.notes[t] || '', found = !!p.found[t];
     const st = playerStep(round);
-    const stations = round.npcs.map(id => G.npcs[id].station).join('、');
+    const stations = round.npcs.map(id => npc(id).station).join('、');
     const L = PLAYER_STEPS;
 
     if (st === 1) return stepPage(round, L, 1, '看線索，猜猜你要找誰',
-      `<p>這一輪你只要找到 <b>1 位 NPC</b>。他在 <b>${esc(stations)}</b> 其中一個駐點。</p>
+      `<p>這一輪你只要找到 <b>1 位 NPC</b>。${isDemo() ? '示範的 NPC 就在<b>主持人身邊</b>。' : `他在 <b>${esc(stations)}</b> 其中一個駐點。`}</p>
        <ul class="clues">${n.clues.map((c, k) => `<li><span class="n">${k + 1}</span>${esc(c)}</li>`).join('')}</ul>
        <p class="muted">提示：每個駐點都有立牌，上面寫著 NPC 的角色名稱。</p>`,
       navBtn(2, '我猜到了，出發！→', 'pink block'));
@@ -306,13 +314,13 @@
        <p>回座位邊吃邊等<b>情報大公開</b>。主持人問「找到<b>${esc(n.role)}</b>的玩家」時，就舉手分享你問到的情報：</p>
        <p class="ask">${esc(q)}<br>→ ${esc(note)}</p>
        ${intelBlock(n)}
-       ${tableSection()}
-       <div class="center" style="margin-top:14px"><button class="btn pink" id="toMenu">📜 看菜單．打包菜尾</button></div>`,
+       ${isDemo() ? `<p class="muted" style="margin-top:16px">正式遊戲時，你上的菜會即時出現在大螢幕和手機上的「全場大桌」。</p>` : `${tableSection()}
+       <div class="center" style="margin-top:14px"><button class="btn pink" id="toMenu">📜 看菜單．打包菜尾</button></div>`}`,
       navBtn(3, '← 修改我的筆記', 'ghost'));
   }
 
-  function npcPanel(round) {
-    const n = npc(me().id), mates = matesOf(n.id).length;
+  function npcPanel(round, npcId) {
+    const n = npc(npcId || me().id), mates = n.id === 'demo' ? '幾' : matesOf(n.id).length;
     const st = npcStep(round), L = NPC_STEPS;
 
     if (st === 1) return stepPage(round, L, 1, '這一輪，你們是 NPC！',
@@ -342,8 +350,8 @@
     return stepPage(round, L, 4, '情報大公開',
       `<p>探索時間結束後，主持人會請找到你們的玩家分享情報，也可能請你們補充說明。</p>
        ${intelBlock(n, true)}
-       ${tableSection()}
-       <div class="center" style="margin-top:14px"><button class="btn pink" id="toMenu">📜 看菜單．打包菜尾</button></div>`,
+       ${isDemo() ? `<p class="muted" style="margin-top:16px">正式遊戲時，你上的菜會即時出現在大螢幕和手機上的「全場大桌」。</p>` : `${tableSection()}
+       <div class="center" style="margin-top:14px"><button class="btn pink" id="toMenu">📜 看菜單．打包菜尾</button></div>`}`,
       navBtn(3, '← 看暗號', 'ghost'));
   }
 
@@ -357,6 +365,30 @@
     parts.push(`<div class="hero" style="min-height:110px;padding-top:6px">
       <h1 class="title" style="font-size:${m.short.length > 6 ? 32 : 40}px;margin-top:22px">${esc(m.name)}</h1>
     </div>`);
+    if (isDemo()) {
+      parts.push(`<div class="card purple">
+        <span class="tag pink">示範模式</span>
+        <h2>跟「示範總鋪師」走一遍</h2>
+        <p>這是練習用的流程，不會算進全場大桌。示範 NPC 的暗號是 <b>0000</b>。</p>
+        <div class="row-tabs" style="margin-top:12px">
+          <button class="tab-btn ${S.demoNpc ? '' : 'on'}" data-demo-view="player">玩家的畫面</button>
+          <button class="tab-btn ${S.demoNpc ? 'on' : ''}" data-demo-view="npc">NPC 的畫面</button>
+        </div>
+        <p class="center" style="margin:12px 0 0"><button class="btn ghost small" id="demoReset">↺ 重新示範</button></p>
+      </div>`);
+      parts.push(S.demoNpc ? npcPanel(DEMO_ROUND, 'demo') : playerPanel(DEMO_ROUND));
+      parts.push(`${footer()}</div>`);
+      $app.innerHTML = parts.join('');
+      bindHome();
+      document.querySelectorAll('[data-demo-view]').forEach(b => b.onclick = () => { S.demoNpc = b.dataset.demoView === 'npc'; save(); render(); scrollTo(0, 0); });
+      document.getElementById('demoReset').onclick = () => {
+        delete S.progress[S.login];
+        Object.keys(S.steps || {}).filter(k => k.startsWith(S.login + ':')).forEach(k => delete S.steps[k]);
+        S.demoNpc = false; save(); render(); scrollTo(0, 0); toast('重新開始示範');
+      };
+      freshDish = null;
+      return;
+    }
     if (!live) parts.push(overviewCard());
 
     parts.push(`<div class="card" style="padding:12px">
@@ -415,6 +447,14 @@
       msg.className = 'msg err'; msg.textContent = text;
       card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
     };
+    if (isDemo()) {
+      if (code !== G.demo.npc.code) return fail('示範模式請輸入示範暗號 0000');
+      P().found.demo = { t: Date.now() };
+      setStep(DEMO_ROUND, 5);
+      toast(`上菜！${G.demo.npc.dish} 🍽`);
+      render(); scrollTo(0, 0);
+      return;
+    }
     const id = Object.keys(G.npcs).find(k => G.npcs[k].code === code);
     if (!id) return fail('暗號不對，再跟 NPC 確認一次！');
     if (me().type === 'unit' && id === me().id) return fail('這是你們自己的暗號啦 😆');
@@ -481,7 +521,7 @@
         if (S.login && me()) { render(); scrollTo(0, 0); toast('主持人已重置遊戲，重新開始！'); return; }
       } else save();
     }
-    if (!S.login || !me()) return;
+    if (!S.login || !me() || isDemo()) return;
     if (prevRound !== null && p.round && p.round !== prevRound) {
       S.tab = p.round; save();
       const r = roundById(p.round);
@@ -510,7 +550,7 @@
 
   // 把自己找到的 NPC 回報到全場大桌（沒連上網時，之後收到更新會再補送）
   function reportMine() {
-    if (!S.login || !me()) return;
+    if (!S.login || !me() || isDemo()) return;
     if (pub.resetAt && pub.resetAt !== S.resetAt) return;   // 重置中，不要補送舊紀錄
     const mineOnline = foundAll[S.login] || {};
     Object.keys(P().found).forEach(id => {

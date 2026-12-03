@@ -82,18 +82,34 @@ window.buildSlides = function () {
       </ol>`
   });
 
+  // 規則 2：手機示範（5 個步驟自動輪播，右邊步驟同步亮起）
+  const dn = G.demo ? Object.assign({ id: 'demo' }, G.demo.npc) : npc(Object.keys(G.npcs)[0]);
+  const stepNames = ['看線索', '找到 NPC', '記下答案', '輸入暗號', '任務完成'];
+  const miniStepper = cur => `<div class="demo-stepper">${stepNames.map((n, i) => `<span class="${i + 1 < cur ? 'done' : i + 1 === cur ? 'now' : ''}">${i + 1 < cur ? '✓' : i + 1}</span>`).join('')}</div>`;
+  const frame = (i, title, body) => `<div class="demo-frame" style="animation-delay:${i * 4}s">
+      ${miniStepper(i + 1)}
+      <div class="demo-card"><span class="tag pink" style="font-size:14px">示範．步驟 ${i + 1} / 5</span>
+      <div class="demo-title">${title}</div>${body}</div></div>`;
   S.push({
-    label: '規則 2：上菜', round: 0, html: () => `
-      ${deco()}
+    label: '規則 2：手機示範', round: 0, html: () => `
+      ${A.leaf(A.C.lime, 'deco', 'width:60px;left:30px;bottom:40px;transform:rotate(-30deg)')}
       <div class="vlabel s-vlabel">遊戲規則</div>
-      <h1 class="s-title small">找到一位 NPC，就上一道菜！</h1>
-      <div style="display:flex;gap:60px;align-items:center;margin-top:40px">
-        <div style="flex:none">${A.table(Object.keys(G.npcs).map((id, i) => ({ npc: npc(id), hidden: i > 2, badge: i <= 2 ? (3 - i) + ' 人' : '' })), { size: 520, center: '全場大桌' })}</div>
-        <ol class="big-steps" style="max-width:760px">
-          <li>用一句話記下他的回答<small>每個人的題目都不一樣，情報大公開時分享</small></li>
-          <li>給 NPC 看筆記、輸入暗號 → 上一道菜<small>每位 NPC 都有一道代表他們的菜</small></li>
-          <li>大家一起把全場大桌上滿！<small>任何人找到 NPC，那道菜就會出現在大螢幕上</small></li>
-        </ol>
+      <h1 class="s-title small">手機示範：5 步完成一輪任務</h1>
+      <div style="display:flex;gap:70px;align-items:flex-start;margin-top:36px;margin-right:60px">
+        <div class="demo-phone">
+          ${frame(0, '看線索，猜猜你要找誰', `<ul class="clues">${dn.clues.map((c, k) => `<li><span class="n">${k + 1}</span>${esc(c)}</li>`).join('')}</ul>`)}
+          ${frame(1, '走過去，問他這個問題', `<p style="margin:10px 0 6px">找到 NPC，打聲招呼，然後問他：</p><p class="ask">${esc(dn.questions[0])}</p>`)}
+          ${frame(2, '用一句話記下他的回答', `<p class="ask" style="font-size:16px">${esc(dn.questions[0])}</p><div class="demo-input">佛跳牆！湯頭最香</div><div class="demo-btn">記好了，要暗號 →</div>`)}
+          ${frame(3, '給 NPC 看筆記，輸入暗號', `<p style="margin:10px 0">NPC 看過筆記，給你 4 位數暗號：</p><div class="demo-input" style="font-size:34px;letter-spacing:.3em;text-align:center">${esc(dn.code)}</div><div class="demo-btn">上菜！</div>`)}
+          ${frame(4, '任務完成！', `<div style="text-align:center;margin-top:8px">${A.plate(dn, { cls: 'demo-plate' })}<div style="font-weight:900;font-size:22px;color:var(--purple)">你找到了${esc(dn.role)}</div><p style="margin:8px 0 0">上菜！${esc(dn.dish)}<br>回座位等情報大公開</p></div>`)}
+        </div>
+        <div style="flex:1">
+          <ol class="demo-steps">
+            ${[['看線索', '手機給 3 個關鍵字，猜猜要找哪個駐點的 NPC'], ['找到 NPC', '走過去打招呼，問他手機上的任務題目'], ['記下答案', '用一句話把他的回答寫進手機'], ['輸入暗號', '把筆記給 NPC 看，拿到 4 位數暗號就上菜'], ['任務完成', '回座位邊吃邊等情報大公開']].map(([t, d], i) => `<li style="animation-delay:${i * 4}s"><b>${i + 1}. ${t}</b><small>${d}</small></li>`).join('')}
+          </ol>
+          <p class="big-text" style="font-size:28px;margin-top:26px">任何人上菜，大螢幕的<span style="color:var(--pink)">全場大桌</span>就會亮一道！</p>
+          <p class="big-text" style="font-size:24px;margin-top:6px;color:#4c3f2f">想先試玩？手機輸入密碼 <span style="background:var(--black);color:var(--yellow);padding:2px 12px;border-radius:8px">DEMO</span></p>
+        </div>
       </div>`
   });
 
