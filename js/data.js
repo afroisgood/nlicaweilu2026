@@ -10,7 +10,7 @@ window.GAME = {
   // 兩輪：每輪 3～4 個單位當 NPC，其他單位與所有個人當玩家
   rounds: [
     { id: 1, name: '第一輪', theme: '開桌', npcs: ['nushi', 'xiulin', 'fern', 'star'] },
-    { id: 2, name: '第二輪', theme: '壓軸', npcs: ['tea', 'vitality', 'bando'] }
+    { id: 2, name: '第二輪', theme: '壓軸', npcs: ['tea', 'vitality', 'bando', 'grain', 'pising'] }
   ],
 
   // 每輪探索時間（分鐘），主控台的倒數預設值
@@ -24,7 +24,9 @@ window.GAME = {
     { id: 'tea', name: '舞鶴茶韻．族群共生', short: '舞鶴茶韻', members: 2, login: 'TJ46' },
     { id: 'vitality', name: '活力班', short: '活力班', members: 2, login: 'VA68' },
     { id: 'bando', name: '伴多 bando Studio', short: '伴多', members: 3, login: 'DB47' },
-    { id: 'star', name: '星辰花園', short: '星辰花園', members: 2, login: 'KJ85' }
+    { id: 'star', name: '星辰花園', short: '星辰花園', members: 2, login: 'KJ85' },
+    { id: 'grain', name: '花蓮好生活農業勞動合作社', short: '好生活', members: 3, login: 'TU94' },
+    { id: 'pising', name: '彼心書店', short: '彼心書店', members: 1, login: 'EJ53' }
   ],
 
   // 個人報名者：每人一組紙本登入密碼
@@ -39,7 +41,8 @@ window.GAME = {
     { id: 'p08', name: '黃映萱', login: 'XN32' },
     { id: 'p09', name: '楊庭瑜', login: 'YM22' },
     { id: 'p10', name: '葉士源', login: 'ZF73' },
-    { id: 'p11', name: '邱珮容', login: 'AT59' }
+    { id: 'p11', name: '邱珮容', login: 'AT59' },
+    { id: 'p12', name: '陳日瑒', login: 'JK32' }
   ],
 
   // NPC（每個地方團隊）
@@ -210,6 +213,53 @@ window.GAME = {
         contact: 'FB「星辰花園」（lejardinastral）'
       },
       intro: '在壽豐大山腳下種稻、種香草，也過著採集生活的農夫。'
+    },
+    grain: {
+      unit: '花蓮好生活農業勞動合作社',
+      role: '釀酒農夫', dish: '高粱醉雞', dishNote: '用自己種的雜糧釀的酒入菜',
+      art: 'grain', color: 'orange',
+      code: '1920', station: '駐點 D',
+      clues: ['台灣自己種的雜糧', '從田裡一路做到酒瓶裡', '高粱和米酒'],
+      // 開放式題目：每位玩家分到其中一題，同一位 NPC 的玩家題目不重複
+      questions: [
+        '「台灣雜糧復興」是什麼？為什麼雜糧值得被復興？',
+        '今年最得意的高粱酒，是怎麼從種高粱一路做成酒的？',
+        '今年的氣候異常，對你們的收成造成什麼影響？你們怎麼應對？',
+        '「勞動合作社」是怎麼運作的？大家怎麼一起分工？',
+        '「見晴 40 度米酒」這個名字是怎麼來的？'
+      ],
+      intel: {
+        summary: '以「台灣雜糧復興」為核心理念的農業勞動合作社。',
+        proud: '高粱酒。',
+        pain: '氣候異常。',
+        works: '見晴 40 度米酒',
+        contact: 'FB「花蓮好生活農業勞動合作社」（happisfarmerscoop）'
+      },
+      intro: '推動台灣雜糧復興，把雜糧從田裡一路做進酒瓶裡。'
+    },
+    pising: {
+      unit: '彼心書店',
+      role: '守火人', dish: '書卷雞捲', dishNote: '一卷一卷，像書一樣',
+      art: 'book', color: 'red',
+      code: '4273', station: '駐點 E',
+      clues: ['被泥流沖過，又重新開張', '店長是一隻黑狗', '在中區藝文基地看書'],
+      // 開放式題目：每位玩家分到其中一題，同一位 NPC 的玩家題目不重複
+      questions: [
+        '923 洪災那天書店發生了什麼事？你們是怎麼把書救回來的？',
+        '「Pising」，還有店裡寫的 Codad、Codah、Cora，是什麼意思？',
+        '被泥流泡過的書要怎麼修復？哪一本書讓你們最捨不得？',
+        '從「緩緩書屋」到「彼心書店 3.0」，書店經歷了哪些改變？',
+        '書流市集、走讀、族語課……你們希望書店未來成為什麼樣的地方？'
+      ],
+      intel: {
+        summary: '位在光復「中區藝文基地」的書店。2025 年 923 洪災被泥流沖毀後，搬到二樓重新開張；和 Liso^so\' 你說說工作室一起推廣阿美語繪本、走讀、族語課程與書流市集。',
+        proud: '從泥流中救回約 2,812 本書（65%），並辦了 2026 彼心二手書流市集。',
+        pain: '書店損失約 1,540 本書；你說說工作室上千本阿美語繪本與刊物被沖毀，預計損失超過六十萬元。',
+        works: '書流蔗裡（2024，光復）、書流緩旅 Naonen（2025，鳳林）；阿美語繪本《蔗裡》《循山》《老人的森林》',
+        motto: '期待書店是個陪伴有力量、會發光的地方。',
+        contact: 'IG @pisingbooks／FB pisingbooks'
+      },
+      intro: '洪災後重新發光的書店，在光復用閱讀陪伴地方。'
     }
   }
 };

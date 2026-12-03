@@ -111,6 +111,18 @@
       <path fill="${C.yellow}" d="${burstPath(30, 24, 9, 4, 5)}"/>
       <path fill="${C.pink}" d="${burstPath(70, 22, 7, 3, 5)}"/>
       <circle cx="52" cy="20" r="2.5" fill="${C.orange}"/>`,
+    grain: `
+      <path d="M38 80 C40 60 42 42 40 24" fill="none" stroke="${C.dgreen}" stroke-width="3"/>
+      ${[[40,22],[36,30],[44,30],[35,38],[45,38]].map(([x,y]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="3.4" fill="${C.red}"/>`).join('')}
+      <path fill="${C.lime}" d="M40 60 C30 56 24 50 22 44 C30 46 36 52 40 60Z"/>
+      <path fill="${C.cream}" stroke="${C.black}" stroke-width="2.5" d="M56 40 H76 L74 76 C74 79 72 80 70 80 H62 C60 80 58 79 58 76Z"/>
+      <path fill="${C.orange}" d="M57.5 56 H74.5 L74 76 C74 79 72 80 70 80 H62 C60 80 58 79 58 76Z"/>`,
+    book: `
+      <path fill="${C.blue}" d="M20 40 C32 34 42 36 50 42 V78 C42 72 32 70 20 76Z"/>
+      <path fill="${C.cream}" stroke="${C.black}" stroke-width="2" d="M50 42 C58 36 68 34 80 40 V76 C68 70 58 72 50 78Z"/>
+      <path d="M57 48 H73 M57 55 H73 M57 62 H70" stroke="${C.black}" stroke-width="2"/>
+      <path fill="${C.orange}" d="M50 34 C44 26 48 18 52 12 C53 20 60 22 58 30 C57 34 54 36 50 34Z"/>
+      <path fill="${C.yellow}" d="M50 33 C48 28 50 24 52 21 C53 26 56 28 54 31 C53 33 52 34 50 33Z"/>`,
     mystery: `
       <path fill="${C.black}" d="M20 48 H80 C80 68 66 80 50 80 C34 80 20 68 20 48Z"/>
       <path fill="${C.pink}" d="${burstPath(50, 34, 16, 9, 10)}"/>
@@ -140,7 +152,7 @@
       const x = 50 + r * Math.cos(a), y = 50 + r * Math.sin(a);
       const label = d.hidden ? '' : `<span class="plate-label">${d.npc.dish}</span>`;
       const badge = d.badge ? `<span class="seat-badge">${d.badge}</span>` : '';
-      return `<div class="seat ${d.hidden ? 'empty' : 'served'} ${d.fresh ? 'fresh' : ''}" style="left:${x}%;top:${y}%">
+      return `<div class="seat ${d.hidden ? 'empty' : 'served'} ${d.fresh ? 'fresh' : ''}" style="left:${x}%;top:${y}%;width:${Math.min(24, 180 / n).toFixed(1)}%">
         ${plate(d.npc, { hidden: d.hidden, star: d.star })}${badge}${label}</div>`;
     }).join('');
     return `<div class="banquet" style="--size:${size}px">

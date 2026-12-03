@@ -106,7 +106,7 @@ window.buildSlides = function () {
         <div class="vlabel s-vlabel">${r.name}</div>
         <h1 class="s-title mid">${r.name}．${r.theme}！</h1>
         <div class="grid" style="grid-template-columns:repeat(${order.length},1fr);margin-top:90px;margin-right:60px">
-          ${order.map(id => { const n = npc(id); return `<div class="role-card">${A.plate(n)}<div class="r">${esc(n.role)}</div><div class="st">${esc(n.station)}</div></div>`; }).join('')}
+          ${order.map(id => { const n = npc(id); return `<div class="role-card">${A.plate(n)}<div class="r" style="font-size:${order.length > 4 ? 38 : 48}px;white-space:nowrap">${esc(n.role)}</div><div class="st">${esc(n.station)}</div></div>`; }).join('')}
         </div>`
     });
 
