@@ -7,7 +7,7 @@
   const PINKEY = 'banquet-control-pin';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const FULL = G.exploreMinutes * 60000;
-  const VERSION = '20261203d';   // 要和 sync.js 的版本一致，不一致代表瀏覽器混用了新舊檔案
+  const VERSION = '20261203e';   // 要和 sync.js 的版本一致，不一致代表瀏覽器混用了新舊檔案
 
   let pin = localStorage.getItem(PINKEY) || '';
   let pub = SYNC.pub, status = SYNC.status, busy = false, lastErr = '';
@@ -20,6 +20,9 @@
 
   async function send(mut) {
     if (SYNC.mode === 'firebase' && !pin) { lastErr = '請先輸入主控 PIN'; render(); return; }
+    if (busy) return;
+    // 還沒讀到目前狀態就送出，會用到錯的頁碼：先直接讀一次
+    if (!SYNC.ready && !(await SYNC.refresh())) { lastErr = '還連不上資料庫，請確認網路後再按一次'; render(); return; }
     const next = JSON.parse(JSON.stringify(pub));
     next.timer = Object.assign({ running: false, remainingMs: 0 }, next.timer);
     next.timer.remainingMs = SYNC.remainingMs(pub.timer); // 先把計時器換算成現在的剩餘時間
@@ -59,7 +62,7 @@
     $app.innerHTML = `<div class="cwrap">
       <div class="chead">
         <h1>誰是我的 NPC｜主控台</h1>
-        <span class="conn" data-s="${status}"><i></i>${{ online: '已連線', offline: '連線中斷', local: '本機測試模式', connecting: '連線中…', denied: '無權限' }[status] || status}</span>
+        <span class="conn" data-s="${status}"><i></i>${{ online: '已連線', offline: '連線中斷', local: '本機測試模式', connecting: '連線中…', denied: '無權限' }[status] || status}${status === 'offline' || status === 'connecting' ? ` <button class="cbtn ghost" data-a="reconnect" style="flex:none;padding:4px 10px;font-size:13px;margin-left:6px">重新連線</button>` : ''}</span>
       </div>
 
       ${SYNC.mode === 'firebase' ? `
@@ -133,6 +136,7 @@
       if (a === 'savePin') { pin = document.getElementById('pin').value.trim(); localStorage.setItem(PINKEY, pin); lastErr = ''; render(); return; }
       if (a === 'clearPin') { pin = ''; localStorage.removeItem(PINKEY); render(); return; }
       if (a === 'resetAll') { resetAll(); return; }
+      if (a === 'reconnect') { toast('重新連線中…'); SYNC.reconnect().then(ok => toast(ok ? '已連線 ✓' : '還連不上，請確認網路')); return; }
       act[a]();
     });
     $app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
