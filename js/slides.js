@@ -82,34 +82,44 @@ window.buildSlides = function () {
       </ol>`
   });
 
-  // 規則 2：手機示範（5 個步驟自動輪播，右邊步驟同步亮起）
+  // 規則 2：剪紙小劇場（20 秒一輪：看線索 → 走過去問問題 → 記下答案 → 拿暗號 → 上菜）
   const dn = G.demo ? Object.assign({ id: 'demo' }, G.demo.npc) : npc(Object.keys(G.npcs)[0]);
-  const stepNames = ['看線索', '找到 NPC', '記下答案', '輸入暗號', '任務完成'];
-  const miniStepper = cur => `<div class="demo-stepper">${stepNames.map((n, i) => `<span class="${i + 1 < cur ? 'done' : i + 1 === cur ? 'now' : ''}">${i + 1 < cur ? '✓' : i + 1}</span>`).join('')}</div>`;
-  const frame = (i, title, body) => `<div class="demo-frame" style="animation-delay:${i * 4}s">
-      ${miniStepper(i + 1)}
-      <div class="demo-card"><span class="tag pink" style="font-size:14px">示範．步驟 ${i + 1} / 5</span>
-      <div class="demo-title">${title}</div>${body}</div></div>`;
+  const C = A.C;
+  const person = (body, extra) => `<svg viewBox='0 0 100 190' width='100' height='190'><g filter='url(#rough)'>
+      ${extra || ''}
+      <rect x='30' y='150' width='14' height='38' rx='5' fill='${C.black}'/><rect x='56' y='150' width='14' height='38' rx='5' fill='${C.black}'/>
+      <rect x='14' y='70' width='72' height='92' rx='30' fill='${body}'/>
+      <circle cx='50' cy='42' r='26' fill='${C.cream}' stroke='${C.black}' stroke-width='3'/>
+      <circle cx='41' cy='42' r='3' fill='${C.black}'/><circle cx='59' cy='42' r='3' fill='${C.black}'/>
+      <path d='M42 53 Q50 59 58 53' fill='none' stroke='${C.black}' stroke-width='3' stroke-linecap='round'/></g></svg>`;
+  const chefHat = `<g><circle cx='36' cy='12' r='12' fill='#fff' stroke='${C.black}' stroke-width='3'/><circle cx='64' cy='12' r='12' fill='#fff' stroke='${C.black}' stroke-width='3'/><circle cx='50' cy='6' r='13' fill='#fff' stroke='${C.black}' stroke-width='3'/><rect x='30' y='14' width='40' height='16' fill='#fff' stroke='${C.black}' stroke-width='3'/></g>`;
+  const scSteps = ['看線索', '問問題', '記下答案', '拿暗號', '上菜！'];
+  const bigTable = A.table(G.rounds.flatMap(r => r.npcs).map(id => ({ npc: npc(id), hidden: true })), {
+    size: 300, center: `<span class='sc-stack'><span class='sc-c0'>全場大桌<br><small>0 道</small></span><span class='sc-c1'>全場大桌<br><small>+1 道！</small></span></span>` });
   S.push({
-    label: '規則 2：手機示範', round: 0, html: () => `
-      ${A.leaf(A.C.lime, 'deco', 'width:60px;left:30px;bottom:40px;transform:rotate(-30deg)')}
+    label: '規則 2：動畫示範', round: 0, html: () => `
       <div class="vlabel s-vlabel">遊戲規則</div>
-      <h1 class="s-title small">手機示範：5 步完成一輪任務</h1>
-      <div style="display:flex;gap:70px;align-items:flex-start;margin-top:36px;margin-right:60px">
-        <div class="demo-phone">
-          ${frame(0, '看線索，猜猜你要找誰', `<ul class="clues">${dn.clues.map((c, k) => `<li><span class="n">${k + 1}</span>${esc(c)}</li>`).join('')}</ul>`)}
-          ${frame(1, '走過去，問他這個問題', `<p style="margin:10px 0 6px">找到 NPC，打聲招呼，然後問他：</p><p class="ask">${esc(dn.questions[0])}</p>`)}
-          ${frame(2, '用一句話記下他的回答', `<p class="ask" style="font-size:16px">${esc(dn.questions[0])}</p><div class="demo-input">佛跳牆！湯頭最香</div><div class="demo-btn">記好了，要暗號 →</div>`)}
-          ${frame(3, '給 NPC 看筆記，輸入暗號', `<p style="margin:10px 0">NPC 看過筆記，給你 4 位數暗號：</p><div class="demo-input" style="font-size:34px;letter-spacing:.3em;text-align:center">${esc(dn.code)}</div><div class="demo-btn">上菜！</div>`)}
-          ${frame(4, '任務完成！', `<div style="text-align:center;margin-top:8px">${A.plate(dn, { cls: 'demo-plate' })}<div style="font-weight:900;font-size:22px;color:var(--purple)">你找到了${esc(dn.role)}</div><p style="margin:8px 0 0">上菜！${esc(dn.dish)}<br>回座位等情報大公開</p></div>`)}
-        </div>
-        <div style="flex:1">
-          <ol class="demo-steps">
-            ${[['看線索', '手機給 3 個關鍵字，猜猜要找哪個駐點的 NPC'], ['找到 NPC', '走過去打招呼，問他手機上的任務題目'], ['記下答案', '用一句話把他的回答寫進手機'], ['輸入暗號', '把筆記給 NPC 看，拿到 4 位數暗號就上菜'], ['任務完成', '回座位邊吃邊等情報大公開']].map(([t, d], i) => `<li style="animation-delay:${i * 4}s"><b>${i + 1}. ${t}</b><small>${d}</small></li>`).join('')}
-          </ol>
-          <p class="big-text" style="font-size:28px;margin-top:26px">任何人上菜，大螢幕的<span style="color:var(--pink)">全場大桌</span>就會亮一道！</p>
-          <p class="big-text" style="font-size:24px;margin-top:6px;color:#4c3f2f">想先試玩？手機輸入密碼 <span style="background:var(--black);color:var(--yellow);padding:2px 12px;border-radius:8px">DEMO</span></p>
-        </div>
+      <h1 class="s-title small">示範：一輪任務怎麼玩？</h1>
+      <div class="sc-scene sc-wrap">
+        <div class="sc-ground"></div>
+        <div class="sc-seat"><div class="sc-seat-top"></div><span>你的座位</span></div>
+        <div class="sc-sign"><div class="sc-board"><b>駐點 A</b><span>${esc(dn.role)}</span></div><div class="sc-post"></div></div>
+        <div class="sc-npc">${person(C.green, chefHat)}</div>
+        <div class="sc-traveler">${person(C.purple)}</div>
+        <div class="sc-phone"><div class="sc-phone-head">線索卡</div>
+          <div class="sc-chip c1">${esc(dn.clues[0])}</div><div class="sc-chip c2">${esc(dn.clues[1])}</div><div class="sc-chip c3">${esc(dn.clues[2])}</div></div>
+        <div class="sc-bubble sc-q">${esc(dn.questions[0])}</div>
+        <div class="sc-bubble sc-a npc">（分享他們的故事……）</div>
+        <div class="sc-note"><div class="sc-note-head">我的筆記</div><div class="sc-type">佛跳牆！湯頭最香</div></div>
+        <div class="sc-code"><small>暗號</small>${esc(dn.code)}</div>
+        <div class="sc-table">${bigTable}</div>
+        <div class="sc-fly-x"><div class="sc-fly-y">${A.plate(dn)}</div></div>
+        <div class="sc-landed">${A.plate(dn)}</div>
+        <div class="sc-plus">上菜！<br>${esc(dn.dish)}</div>
+      </div>
+      <div class="sc-captions">
+        ${scSteps.map((t, i) => `<div class="sc-cap" style="animation-delay:${i * 4}s"><b>${i + 1}</b>${t}</div>`).join('')}
+        <div class="sc-demo">想先試玩？手機輸入 <span>DEMO</span></div>
       </div>`
   });
 
