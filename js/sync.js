@@ -6,6 +6,7 @@
  *   round: 0,                // 目前輪次（0 = 尚未開始）
  *   timer: { running, remainingMs, setAt }  // setAt 為伺服器時間
  *   absent: { 單位或個人 id: true }       // 缺席名單（js/attend.js 依此隱藏並重新分配任務）
+ *   npcRound: { 單位 id: 輪次 }           // 換到另一輪當 NPC 的單位（js/attend.js）
  * }
  */
 (function () {
@@ -189,7 +190,7 @@
   }
 
   window.SYNC = {
-    version: '20261204d',
+    version: '20261204e',
     mode,
     get pub() { return pub; },
     get status() { return status; },

@@ -265,7 +265,7 @@
     const n = npc(t), q = questionFor(t);
     const note = p.notes[t] || '', found = !!p.found[t];
     const st = playerStep(round);
-    const stations = round.npcs.map(id => npc(id).station).join('、');
+    const stations = [...new Set(round.npcs.map(id => npc(id).station))].sort().join('、');   // 換輪後可能有同字母的駐點
     const L = PLAYER_STEPS;
 
     if (st === 1) return stepPage(round, L, 1, '看線索，猜猜你要找誰',

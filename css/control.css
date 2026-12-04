@@ -79,3 +79,14 @@ details.panel[open] > summary::before { content: '▾ '; }
 .cdock .cbtn.ghost { flex: .6; }
 .cdock .cbtn.wide { flex: 1.4; }
 body.control .toast { bottom: 130px; }
+
+/* 各輪 NPC 換輪 */
+.mvlist { display: grid; gap: 6px; }
+.mvrow { display: flex; align-items: center; gap: 8px; background: #3d3333; border-radius: 10px; padding: 6px 8px 6px 12px; }
+.mvname { flex: 1; min-width: 0; }
+.mvname b { display: block; font-size: 15px; }
+.mvname small { font-size: 12px; color: #cfc4ae; }
+.mvname em { font-style: normal; color: var(--pink); font-weight: 900; }
+.seg { display: flex; gap: 4px; flex: none; }
+.seg button { border: 0; border-radius: 8px; padding: 8px 10px; font-weight: 900; font-size: 13px; background: #2a2222; color: #a99d86; }
+.seg button.on { background: var(--yellow); color: var(--black); }
