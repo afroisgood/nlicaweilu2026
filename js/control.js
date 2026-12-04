@@ -7,7 +7,7 @@
   const PINKEY = 'banquet-control-pin';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const FULL = G.exploreMinutes * 60000;
-  const VERSION = '20261204b';   // 要和 sync.js 的版本一致，不一致代表瀏覽器混用了新舊檔案
+  const VERSION = '20261204c';   // 要和 sync.js 的版本一致，不一致代表瀏覽器混用了新舊檔案
 
   let pin = localStorage.getItem(PINKEY) || '';
   let attendOpen = !SYNC.pub.round;   // 遊戲還沒開始時預設展開出席狀況
@@ -180,6 +180,19 @@
       </div>
       <p class="note">網站版本：${VERSION}</p>
       <p class="note">大螢幕網址：<a href="screen.html" target="_blank">screen.html</a>（在投影電腦上開啟並按「全螢幕」）</p>
+    </div>
+
+    <div class="cdock">
+      <div class="cdock-label"><b>${pub.slide + 1}/${slides.length}</b>．${esc(cur.label)}${cur.kind === 'reveal' ? `｜${pub.reveal ? '已揭曉' : '未揭曉'}` : ''}</div>
+      <div class="cdock-row">
+        <button class="cbtn ghost" data-a="prev" ${pub.slide <= 0 || busy ? 'disabled' : ''}>◀</button>
+        ${cur.kind === 'reveal'
+          ? `<button class="cbtn pink" data-a="reveal" ${busy ? 'disabled' : ''}>${pub.reveal ? '隱藏' : '🎉 揭曉'}</button>`
+          : running
+            ? `<button class="cbtn" data-a="pause" ${busy ? 'disabled' : ''}>⏸ <span id="dockClock">${SYNC.fmt(ms)}</span></button>`
+            : `<button class="cbtn green" data-a="start" ${busy ? 'disabled' : ''}>▶ <span id="dockClock">${SYNC.fmt(ms)}</span></button>`}
+        <button class="cbtn purple wide" data-a="next" ${pub.slide >= slides.length - 1 || busy ? 'disabled' : ''}>下一頁 ▶</button>
+      </div>
     </div>`;
 
     const ps = document.getElementById('pstage');
@@ -214,6 +227,8 @@
       el.textContent = SYNC.fmt(ms);
       el.classList.toggle('done', pub.timer && pub.timer.running && ms <= 0);
     }
+    const dc = document.getElementById('dockClock');
+    if (dc) dc.textContent = SYNC.fmt(SYNC.remainingMs(pub.timer));
     const started = pub.timer && (pub.timer.running || pub.timer.remainingMs > 0);
     document.querySelectorAll('#pstage [data-clock]').forEach(c => {
       const ms = SYNC.remainingMs(pub.timer);

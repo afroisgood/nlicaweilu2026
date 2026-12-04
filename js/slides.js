@@ -82,7 +82,7 @@ window.buildSlides = function () {
       </ol>`
   });
 
-  // 規則 2：剪紙小劇場（20 秒一輪：看線索 → 走過去問問題 → 記下答案 → 拿暗號 → 上菜）
+  // 規則 2：剪紙小劇場（40 秒一輪，每步 8 秒：看線索 → 走過去問問題 → 記下答案 → 拿暗號 → 上菜）
   const dn = G.demo ? Object.assign({ id: 'demo' }, G.demo.npc) : npc(Object.keys(G.npcs)[0]);
   const C = A.C;
   const person = (body, extra) => `<svg viewBox='0 0 100 190' width='100' height='190'><g filter='url(#rough)'>
@@ -118,7 +118,7 @@ window.buildSlides = function () {
         <div class="sc-plus">上菜！<br>${esc(dn.dish)}</div>
       </div>
       <div class="sc-captions">
-        ${scSteps.map((t, i) => `<div class="sc-cap" style="animation-delay:${i * 4}s"><b>${i + 1}</b>${t}</div>`).join('')}
+        ${scSteps.map((t, i) => `<div class="sc-cap" style="animation-delay:${i * 8}s"><b>${i + 1}</b>${t}</div>`).join('')}
         <div class="sc-demo">想先試玩？手機輸入 <span>DEMO</span></div>
       </div>`
   });

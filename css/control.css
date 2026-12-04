@@ -64,3 +64,18 @@ details.panel[open] > summary::before { content: '▾ '; }
 .att.off { background: #3d3333; color: #8f8574; text-decoration: line-through; }
 .att.off small { text-decoration: none; color: var(--pink); opacity: 1; font-weight: 900; }
 .att:disabled { opacity: .5; }
+
+/* 底部固定操作列：換頁、倒數不用捲動 */
+.cwrap { padding-bottom: 150px; }
+.cdock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  background: var(--black); border-top: 2px solid #3d3333;
+  padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
+}
+.cdock-label { max-width: 720px; margin: 0 auto 6px; font-size: 13px; color: #cfc4ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cdock-label b { color: var(--yellow); }
+.cdock-row { max-width: 720px; margin: 0 auto; display: flex; gap: 8px; }
+.cdock .cbtn { padding: 14px 8px; font-size: 19px; font-variant-numeric: tabular-nums; }
+.cdock .cbtn.ghost { flex: .6; }
+.cdock .cbtn.wide { flex: 1.4; }
+body.control .toast { bottom: 130px; }

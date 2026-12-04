@@ -39,6 +39,7 @@
     if (mini) {
       const showMini = timer && timer.running && slides[cur].kind !== 'timer';
       mini.classList.toggle('hidden', !showMini);
+      stage.classList.toggle('clock-on', !!showMini);
       if (showMini) mini.textContent = ms <= 0 ? '時間到！' : '⏱ ' + SYNC.fmt(ms);
     }
   }

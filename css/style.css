@@ -230,9 +230,10 @@ button { cursor: pointer; }
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(150%);
   background: var(--black); color: var(--yellow); font-weight: 900; font-size: 18px; padding: 14px 22px; border-radius: 999px;
-  z-index: 200; transition: transform .3s; box-shadow: 0 6px 0 var(--pink); max-width: 90vw; text-align: center;
+  z-index: 200; transition: transform .3s, visibility .3s; box-shadow: 0 6px 0 var(--pink); max-width: 90vw; text-align: center;
+  visibility: hidden;   /* 沒有訊息時完全藏起來，避免空的提示框從畫面底部露出一角 */
 }
-.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.show { transform: translateX(-50%) translateY(0); visibility: visible; }
 
 .footer-logos { text-align: center; font-size: 12px; font-weight: 700; color: #4c3f2f; margin: 30px 0 0; line-height: 1.8; }
 .footer-logos b { margin-right: 6px; }
@@ -300,3 +301,10 @@ button { cursor: pointer; }
   position: absolute; left: -6%; top: -6%; z-index: 2; background: var(--pink); color: #fff; font-weight: 900;
   font-size: calc(var(--size) / 28); padding: 1px 7px; border-radius: 999px; border: 2px solid var(--black); white-space: nowrap;
 }
+
+/* 輪次進行中：頂端列放倒數、輪次分頁縮小，任務卡直接出現在第一個畫面 */
+.topbar .timer-pill { flex: none; font-size: 14px; padding: 5px 10px; }
+.card.tabs-compact { margin-top: 10px; }
+.tabs-compact .tab-btn { padding: 6px 4px; font-size: 15px; }
+.tabs-compact + .stepper { margin-top: 12px; }
+@media (max-width: 370px) { .topbar .brand { font-size: 13px; } .topbar .timer-pill { font-size: 13px; padding: 4px 8px; } }
