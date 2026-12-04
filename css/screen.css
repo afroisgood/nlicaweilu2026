@@ -1,11 +1,15 @@
 /* 大螢幕：固定 1600×900 舞台，自動縮放 */
 body.screen { overflow: hidden; background: var(--yellow); height: 100vh; }
-#viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+/* 舞台依螢幕比例延展（至少 1600×900），縮放後剛好鋪滿整個螢幕：
+ * 佈景（.edge）和直排標籤貼齊螢幕邊緣，主要內容放在正中間的 1600×900 版面（.slide-box） */
+#viewport { position: fixed; inset: 0; overflow: hidden; }
 #stage {
-  position: relative; width: 1600px; height: 900px; transform-origin: center center;
+  position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0;
   overflow: hidden; background: var(--yellow);
 }
 .slide { position: absolute; inset: 0; padding: 70px 90px; }
+#stage .slide { padding: 0; }
+.slide-box { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; margin: -450px 0 0 -800px; padding: 70px 90px; }
 .slide .deco { position: absolute; }
 
 .s-kicker { font-weight: 900; font-size: 30px; letter-spacing: .1em; }

@@ -16,12 +16,13 @@ window.buildSlides = function () {
     return qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
   }
 
+  // class 'edge'：貼齊螢幕邊緣的佈景（大螢幕會把它們移到全螢幕那一層），其他內容留在置中的 1600×900 版面
   const deco = () => [
-    A.leaf(A.C.lime, 'deco', 'width:70px;left:40px;bottom:60px;transform:rotate(-30deg)'),
-    A.burst(A.C.pink, 'deco', 'width:200px;left:-70px;bottom:-60px'),
-    A.arc(A.C.red, 'deco', 'width:200px;left:-60px;top:-30px;transform:rotate(25deg)'),
-    A.leaf(A.C.green, 'deco', 'width:60px;right:70px;top:300px;transform:rotate(30deg)'),
-    A.bird('deco', 'width:240px;right:-40px;bottom:30px;transform:scaleX(-1)', A.C.yellow)
+    A.leaf(A.C.lime, 'deco edge', 'width:70px;left:40px;bottom:60px;transform:rotate(-30deg)'),
+    A.burst(A.C.pink, 'deco edge', 'width:200px;left:-70px;bottom:-60px'),
+    A.arc(A.C.red, 'deco edge', 'width:200px;left:-60px;top:-30px;transform:rotate(25deg)'),
+    A.leaf(A.C.green, 'deco edge', 'width:60px;right:70px;top:300px;transform:rotate(30deg)'),
+    A.bird('deco edge', 'width:240px;right:-40px;bottom:30px;transform:scaleX(-1)', A.C.yellow)
   ].join('');
 
   const S = [];
@@ -138,8 +139,8 @@ window.buildSlides = function () {
 
     S.push({
       label: `${r.name}：探索計時`, round: r.id, kind: 'timer', html: () => `
-        ${A.burst(A.C.pink, 'deco', 'width:260px;right:-60px;top:-60px')}
-        ${A.leaf(A.C.lime, 'deco', 'width:70px;left:40px;bottom:60px;transform:rotate(-30deg)')}
+        ${A.burst(A.C.pink, 'deco edge', 'width:260px;right:-60px;top:-60px')}
+        ${A.leaf(A.C.lime, 'deco edge', 'width:70px;left:40px;bottom:60px;transform:rotate(-30deg)')}
         <div class="vlabel s-vlabel" style="right:auto;left:40px">${r.name}</div>
         <div style="display:flex;align-items:center;gap:30px;height:100%;padding-left:40px">
           <div style="flex:1;text-align:center">
@@ -158,8 +159,8 @@ window.buildSlides = function () {
       const n = npc(id);
       S.push({
         label: `${r.name}：情報大公開 ${i + 1}（${n.role}）`, round: r.id, kind: 'reveal', html: () => `
-          ${A.leaf(A.C.lime, 'deco', 'width:60px;left:30px;bottom:40px;transform:rotate(-30deg)')}
-          ${A.bird('deco', 'width:200px;right:-30px;bottom:20px;transform:scaleX(-1)', A.C.yellow)}
+          ${A.leaf(A.C.lime, 'deco edge', 'width:60px;left:30px;bottom:40px;transform:rotate(-30deg)')}
+          ${A.bird('deco edge', 'width:200px;right:-30px;bottom:20px;transform:scaleX(-1)', A.C.yellow)}
           <div class="vlabel s-vlabel">情報大公開 ${i + 1}/${r.npcs.length}</div>
           <div style="display:flex;gap:56px;align-items:flex-start">
             <div class="role-card" style="flex:none;width:340px">${A.plate(n)}<div class="r">${esc(n.role)}</div><div class="st">${esc(n.station)}</div></div>

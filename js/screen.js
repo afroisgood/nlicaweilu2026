@@ -10,7 +10,13 @@
   ATTEND.onChange(() => { slides = window.buildSlides(); cur = -1; });
 
   const stage = document.getElementById('stage');
-  function fit() { stage.style.transform = `scale(${Math.min(innerWidth / 1600, innerHeight / 900)})`; }
+  // 縮放到能完整放下 1600×900 版面，再把舞台延展成螢幕的比例，讓畫面鋪滿、不偏移也不裁切
+  function fit() {
+    const k = Math.min(innerWidth / 1600, innerHeight / 900);
+    stage.style.width = innerWidth / k + 'px';
+    stage.style.height = innerHeight / k + 'px';
+    stage.style.transform = `scale(${k})`;
+  }
   addEventListener('resize', fit); fit();
 
   let cur = -1, revealed = false, timer = null;
@@ -19,7 +25,10 @@
     i = Math.max(0, Math.min(slides.length - 1, i | 0));
     if (i !== cur) {
       cur = i;
-      stage.innerHTML = `<div class="slide">${slides[cur].html()}</div><div class="mini-clock hidden" id="miniClock"></div>`;
+      stage.innerHTML = `<div class="slide"><div class="slide-box">${slides[cur].html()}</div></div><div class="mini-clock hidden" id="miniClock"></div>`;
+      // 貼邊的佈景和直排標籤移到全螢幕那一層，才會貼齊真正的螢幕邊緣
+      const box = stage.querySelector('.slide-box');
+      box.querySelectorAll(':scope > .edge, :scope > .s-vlabel').forEach(el => box.parentNode.insertBefore(el, box));
       if (typeof found !== 'undefined') window.renderBigTables(stage, found);
     }
     revealed = !!reveal;

@@ -7,7 +7,7 @@
   const PINKEY = 'banquet-control-pin';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const FULL = G.exploreMinutes * 60000;
-  const VERSION = '20261204c';   // 要和 sync.js 的版本一致，不一致代表瀏覽器混用了新舊檔案
+  const VERSION = '20261204d';   // 要和 sync.js 的版本一致，不一致代表瀏覽器混用了新舊檔案
 
   let pin = localStorage.getItem(PINKEY) || '';
   let attendOpen = !SYNC.pub.round;   // 遊戲還沒開始時預設展開出席狀況

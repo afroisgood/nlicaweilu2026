@@ -189,7 +189,7 @@
   }
 
   window.SYNC = {
-    version: '20261204c',
+    version: '20261204d',
     mode,
     get pub() { return pub; },
     get status() { return status; },
