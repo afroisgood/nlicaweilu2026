@@ -5,6 +5,7 @@
  *   reveal: false,           // 情報大公開是否揭曉
  *   round: 0,                // 目前輪次（0 = 尚未開始）
  *   timer: { running, remainingMs, setAt }  // setAt 為伺服器時間
+ *   absent: { 單位或個人 id: true }       // 缺席名單（js/attend.js 依此隱藏並重新分配任務）
  * }
  */
 (function () {
@@ -188,7 +189,7 @@
   }
 
   window.SYNC = {
-    version: '20261203e',
+    version: '20261204a',
     mode,
     get pub() { return pub; },
     get status() { return status; },

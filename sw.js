@@ -1,6 +1,6 @@
 /* 網路優先、離線時用快取：現場網路不穩也能繼續玩 */
-const CACHE = 'npc-banquet-20261203e';
-const ASSETS = ['./', 'index.html', 'screen.html', 'css/style.css', 'js/config.js', 'js/sync.js', 'js/data.js', 'js/art.js', 'js/app.js', 'js/slides.js', 'js/screen.js', 'js/qrcode.js', 'control.html', 'js/control.js', 'css/screen.css', 'css/control.css'];
+const CACHE = 'npc-banquet-20261204a';
+const ASSETS = ['./', 'index.html', 'screen.html', 'css/style.css', 'js/config.js', 'js/sync.js', 'js/data.js', 'js/attend.js', 'js/art.js', 'js/app.js', 'js/slides.js', 'js/screen.js', 'js/qrcode.js', 'control.html', 'js/control.js', 'css/screen.css', 'css/control.css'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

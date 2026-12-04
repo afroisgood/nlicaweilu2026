@@ -47,3 +47,20 @@ body.control::before { display: none; }
 .err { color: #ff8a8a; font-weight: 700; min-height: 1.3em; margin-top: 6px; }
 .note { font-size: 13px; color: #cfc4ae; line-height: 1.6; }
 .note a { color: var(--yellow); }
+
+/* 出席狀況 */
+details.panel > summary { cursor: pointer; list-style: none; }
+details.panel > summary::-webkit-details-marker { display: none; }
+details.panel > summary::before { content: '▸ '; color: var(--yellow); font-weight: 900; }
+details.panel[open] > summary::before { content: '▾ '; }
+.panel .grp { font-size: 12px; color: #a99d86; margin: 12px 0 6px; font-weight: 900; letter-spacing: .1em; }
+.attlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.att {
+  border: 0; border-radius: 10px; padding: 8px 10px; text-align: left; background: #2f5a3a; color: #fff;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.att b { font-size: 15px; }
+.att small { font-size: 12px; opacity: .85; }
+.att.off { background: #3d3333; color: #8f8574; text-decoration: line-through; }
+.att.off small { text-decoration: none; color: var(--pink); opacity: 1; font-weight: 900; }
+.att:disabled { opacity: .5; }
