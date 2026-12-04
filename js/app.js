@@ -163,9 +163,12 @@
   }
 
   // ---------- 主頁 ----------
+  // 頂端列固定在畫面上方；輪次進行中時，倒數也放在這裡，往下滑也看得到
   function topbar() {
+    const t = !isDemo() && pub.round ? timerHtml() : '';
     return `<div class="topbar">
       <span class="brand">誰是我的 NPC</span>
+      ${t}
       <button class="chip" id="whoBtn">${esc(me().short)} ▾</button>
     </div>`;
   }
@@ -361,7 +364,8 @@
     const npcMode = isNpcIn(round);
     const parts = [topbar(), '<div class="wrap">'];
 
-    parts.push(`<div class="hero" style="min-height:110px;padding-top:6px">
+    // 輪次進行中：收起大標題，讓任務卡直接出現在第一個畫面
+    if (!live || isDemo()) parts.push(`<div class="hero" style="min-height:110px;padding-top:6px">
       <h1 class="title" style="font-size:${m.short.length > 6 ? 32 : 40}px;margin-top:22px">${esc(m.name)}</h1>
     </div>`);
     if (isDemo()) {
@@ -390,12 +394,12 @@
     }
     if (!live) parts.push(overviewCard());
 
-    parts.push(`<div class="card" style="padding:12px">
+    parts.push(`<div class="card ${live ? 'tabs-compact' : ''}" style="padding:${live ? 8 : 12}px">
       <div class="row-tabs">
         ${G.rounds.map(r => `<button class="tab-btn ${r.id === round.id ? 'on' : ''}" data-tab="${r.id}">
           ${r.name}．${r.theme}<small>${m.type === 'unit' && r.npcs.includes(m.id) ? 'NPC' : '玩家'}${live && live.id === r.id ? '・進行中' : ''}</small></button>`).join('')}
       </div>
-      <p class="muted center" style="margin:10px 0 0">${live ? `主持人目前在：<b>${live.name}</b>` : '遊戲還沒開始，先看看你的任務！'}　${timerHtml()}</p>
+      ${live ? '' : `<p class="muted center" style="margin:10px 0 0">遊戲還沒開始，先看看你的任務！</p>`}
     </div>`);
 
     parts.push(npcMode ? npcPanel(round) : playerPanel(round));

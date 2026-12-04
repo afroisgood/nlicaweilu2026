@@ -75,9 +75,13 @@ body.screen { overflow: hidden; background: var(--yellow); height: 100vh; }
   font-weight: 900; font-size: 44px; padding: 6px 24px; border-radius: 999px; font-variant-numeric: tabular-nums;
 }
 
-/* 規則 2：剪紙小劇場（全部用 20 秒同一條時間軸；1 秒 = 5%） */
+/* 小倒數出現時，右上角的直排標籤往下讓位，不被蓋住 */
+.s-vlabel { transition: top .3s; }
+#stage.clock-on .s-vlabel { top: 124px; }
+
+/* 規則 2：剪紙小劇場（全部用 40 秒同一條時間軸；1 秒 = 2.5%） */
 .sc-scene { position: absolute; left: 90px; top: 150px; width: 1420px; height: 560px; }
-.sc-wrap { animation: scFade 20s infinite; }
+.sc-wrap { animation: scFade 40s infinite; }
 @keyframes scFade { 0% { opacity: 0; } 2% { opacity: 1; } 96% { opacity: 1; } 100% { opacity: 0; } }
 .sc-scene > div { position: absolute; }
 .sc-ground { left: 0; right: 0; top: 430px; height: 14px; border-radius: 7px; background: var(--black); opacity: .85; }
@@ -90,51 +94,51 @@ body.screen { overflow: hidden; background: var(--yellow); height: 100vh; }
 .sc-board span { display: block; font-size: 24px; font-weight: 900; color: var(--purple); }
 .sc-post { width: 14px; height: 150px; margin: 0 auto; background: var(--black); }
 .sc-npc { left: 950px; top: 238px; }
-.sc-traveler { left: 160px; top: 244px; animation: scWalk 20s infinite; transform-origin: 50% 100%; }
+.sc-traveler { left: 160px; top: 244px; animation: scWalk 40s infinite; transform-origin: 50% 100%; }
 @keyframes scWalk {
   0%, 20% { transform: translateX(0) rotate(0); }
   22% { transform: translateX(90px) rotate(-5deg); } 24% { transform: translateX(180px) rotate(5deg); }
   26% { transform: translateX(270px) rotate(-5deg); } 28% { transform: translateX(360px) rotate(5deg); }
   30%, 100% { transform: translateX(450px) rotate(0); } }
-.sc-phone { left: 290px; top: 30px; width: 250px; background: var(--cream); border: 6px solid var(--black); border-radius: 24px; padding: 12px; box-shadow: 6px 6px 0 var(--black); opacity: 0; animation: scPhone 20s infinite; }
+.sc-phone { left: 290px; top: 30px; width: 250px; background: var(--cream); border: 6px solid var(--black); border-radius: 24px; padding: 12px; box-shadow: 6px 6px 0 var(--black); opacity: 0; animation: scPhone 40s infinite; }
 @keyframes scPhone { 0%, 2% { opacity: 0; transform: scale(.6); } 5% { opacity: 1; transform: scale(1); } 18% { opacity: 1; transform: scale(1); } 20%, 100% { opacity: 0; transform: scale(.9); } }
 .sc-phone-head { font-weight: 900; color: var(--pink); font-size: 20px; margin-bottom: 6px; }
 .sc-chip { position: static; background: var(--yellow); border: 3px solid var(--black); border-radius: 12px; padding: 6px 10px; margin: 6px 0; font-weight: 900; font-size: 19px; opacity: 0; }
-.sc-chip.c1 { animation: scChip1 20s infinite; } .sc-chip.c2 { animation: scChip2 20s infinite; } .sc-chip.c3 { animation: scChip3 20s infinite; }
+.sc-chip.c1 { animation: scChip1 40s infinite; } .sc-chip.c2 { animation: scChip2 40s infinite; } .sc-chip.c3 { animation: scChip3 40s infinite; }
 @keyframes scChip1 { 0%, 6% { opacity: 0; transform: translateY(8px); } 8%, 18% { opacity: 1; transform: none; } 20%, 100% { opacity: 0; } }
 @keyframes scChip2 { 0%, 10% { opacity: 0; transform: translateY(8px); } 12%, 18% { opacity: 1; transform: none; } 20%, 100% { opacity: 0; } }
 @keyframes scChip3 { 0%, 14% { opacity: 0; transform: translateY(8px); } 16%, 18% { opacity: 1; transform: none; } 20%, 100% { opacity: 0; } }
 .sc-bubble { background: #fff; border: 4px solid var(--black); border-radius: 22px; padding: 14px 18px; font-size: 24px; font-weight: 900; line-height: 1.35; max-width: 330px; box-shadow: 5px 5px 0 var(--black); opacity: 0; }
 .sc-bubble::after { content: ""; position: absolute; bottom: -18px; left: 40px; border: 10px solid transparent; border-top: 14px solid var(--black); }
-.sc-q { left: 430px; top: 36px; animation: scBubbleQ 20s infinite; transform-origin: 30% 100%; }
-.sc-a { left: 960px; top: 70px; animation: scBubbleA 20s infinite; color: var(--dgreen); transform-origin: 30% 100%; }
+.sc-q { left: 430px; top: 36px; animation: scBubbleQ 40s infinite; transform-origin: 30% 100%; }
+.sc-a { left: 960px; top: 70px; animation: scBubbleA 40s infinite; color: var(--dgreen); transform-origin: 30% 100%; }
 @keyframes scBubbleQ { 0%, 31% { opacity: 0; transform: scale(.7); } 33%, 42% { opacity: 1; transform: scale(1); } 44%, 100% { opacity: 0; transform: scale(1); } }
 @keyframes scBubbleA { 0%, 42% { opacity: 0; transform: scale(.7); } 44%, 54% { opacity: 1; transform: scale(1); } 56%, 100% { opacity: 0; transform: scale(1); } }
-.sc-note { left: 360px; top: 120px; width: 250px; background: var(--cream); border: 4px solid var(--black); border-radius: 10px; padding: 12px 14px; box-shadow: 5px 5px 0 var(--black); background-image: repeating-linear-gradient(transparent 0 33px, rgba(27,20,20,.15) 33px 35px); opacity: 0; animation: scNote 20s infinite; }
+.sc-note { left: 360px; top: 120px; width: 250px; background: var(--cream); border: 4px solid var(--black); border-radius: 10px; padding: 12px 14px; box-shadow: 5px 5px 0 var(--black); background-image: repeating-linear-gradient(transparent 0 33px, rgba(27,20,20,.15) 33px 35px); opacity: 0; animation: scNote 40s infinite; }
 @keyframes scNote { 0%, 48% { opacity: 0; transform: translateY(12px) rotate(-4deg); } 50%, 60% { opacity: 1; transform: rotate(-4deg); } 62%, 100% { opacity: 0; transform: rotate(-4deg); } }
 .sc-note-head { font-weight: 900; color: var(--pink); font-size: 18px; }
-.sc-type { position: static; overflow: hidden; white-space: nowrap; font-size: 24px; font-weight: 900; width: 0; animation: scType 20s infinite steps(9); }
+.sc-type { position: static; overflow: hidden; white-space: nowrap; font-size: 24px; font-weight: 900; width: 0; animation: scType 40s infinite steps(9); }
 @keyframes scType { 0%, 51% { width: 0; } 58%, 100% { width: 100%; } }
-.sc-code { left: 930px; top: 70px; width: 170px; text-align: center; background: var(--yellow); border: 5px solid var(--black); border-radius: 16px; font-size: 54px; font-weight: 900; letter-spacing: .12em; box-shadow: 6px 6px 0 var(--black); opacity: 0; animation: scCode 20s infinite; }
+.sc-code { left: 930px; top: 70px; width: 170px; text-align: center; background: var(--yellow); border: 5px solid var(--black); border-radius: 16px; font-size: 54px; font-weight: 900; letter-spacing: .12em; box-shadow: 6px 6px 0 var(--black); opacity: 0; animation: scCode 40s infinite; }
 .sc-code small { display: block; font-size: 18px; letter-spacing: 0; }
 @keyframes scCode { 0%, 61% { opacity: 0; transform: scale(.5) rotate(-8deg); } 64% { opacity: 1; transform: scale(1.12) rotate(3deg); } 66%, 78% { opacity: 1; transform: scale(1) rotate(0); } 80%, 100% { opacity: 0; } }
 .sc-table { left: 1110px; top: 120px; }
 .sc-table .banquet { margin: 0; }
 .sc-stack { display: grid; } .sc-stack > span { grid-area: 1 / 1; } .sc-stack small { font-size: .75em; color: var(--black); }
-.sc-c0 { animation: scC0 20s infinite; } .sc-c1 { opacity: 0; animation: scC1 20s infinite; color: var(--pink); }
+.sc-c0 { animation: scC0 40s infinite; } .sc-c1 { opacity: 0; animation: scC1 40s infinite; color: var(--pink); }
 @keyframes scC0 { 0%, 90% { opacity: 1; } 91%, 100% { opacity: 0; } }
 @keyframes scC1 { 0%, 90% { opacity: 0; } 91%, 100% { opacity: 1; } }
-.sc-fly-x { left: 970px; top: 250px; width: 64px; opacity: 0; animation: scFlyX 20s infinite linear; }
-.sc-fly-y { animation: scFlyY 20s infinite; }
+.sc-fly-x { left: 970px; top: 250px; width: 64px; opacity: 0; animation: scFlyX 40s infinite linear; }
+.sc-fly-y { animation: scFlyY 40s infinite; }
 .sc-fly-x .plate, .sc-landed .plate { width: 64px; height: 64px; display: block; }
 @keyframes scFlyX { 0%, 80% { opacity: 0; transform: translateX(0); } 80.5% { opacity: 1; transform: translateX(0); } 90% { opacity: 1; transform: translateX(258px); } 90.5%, 100% { opacity: 0; transform: translateX(258px); } }
 @keyframes scFlyY { 0%, 80% { transform: translateY(0); animation-timing-function: ease-out; } 85% { transform: translateY(-230px); animation-timing-function: ease-in; } 90%, 100% { transform: translateY(-111px); } }
-.sc-landed { left: 1228px; top: 139px; opacity: 0; animation: scLanded 20s infinite; }
+.sc-landed { left: 1228px; top: 139px; opacity: 0; animation: scLanded 40s infinite; }
 @keyframes scLanded { 0%, 90% { opacity: 0; transform: scale(.4); } 91.5% { opacity: 1; transform: scale(1.25); } 93%, 100% { opacity: 1; transform: scale(1); } }
-.sc-plus { left: 1180px; top: 440px; width: 200px; text-align: center; font-size: 28px; font-weight: 900; color: var(--pink); opacity: 0; animation: scPlus 20s infinite; }
+.sc-plus { left: 1180px; top: 440px; width: 200px; text-align: center; font-size: 28px; font-weight: 900; color: var(--pink); opacity: 0; animation: scPlus 40s infinite; }
 @keyframes scPlus { 0%, 90% { opacity: 0; transform: translateY(14px); } 92%, 100% { opacity: 1; transform: none; } }
 .sc-captions { position: absolute; left: 90px; right: 90px; bottom: 36px; display: flex; gap: 14px; align-items: center; }
-.sc-cap { flex: 1; border: 3px solid var(--black); border-radius: 999px; background: var(--cream); padding: 10px 14px; font-size: 26px; font-weight: 900; text-align: center; animation: demoStep 20s infinite; animation-fill-mode: none; }
+.sc-cap { flex: 1; border: 3px solid var(--black); border-radius: 999px; background: var(--cream); padding: 10px 14px; font-size: 26px; font-weight: 900; text-align: center; animation: demoStep 40s infinite; animation-fill-mode: none; }
 .sc-cap b { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--black); color: var(--yellow); margin-right: 8px; font-size: 20px; }
 .sc-demo { flex: none; font-size: 20px; font-weight: 900; margin-left: 10px; }
 .sc-demo span { background: var(--black); color: var(--yellow); padding: 2px 10px; border-radius: 8px; }
