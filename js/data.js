@@ -60,7 +60,11 @@ window.GAME = {
     { id: 'p09', name: '楊庭瑜', login: 'YM22' },
     { id: 'p10', name: '葉士源', login: 'ZF73' },
     { id: 'p11', name: '邱珮容', login: 'AT59' },
-    { id: 'p12', name: '陳日瑒', login: 'JK32' }
+    { id: 'p12', name: '陳日瑒', login: 'JK32' },
+    { id: 'p13', name: '王潔', login: 'HR38' },
+    { id: 'p14', name: '梁郭百騰', login: 'LG61' },
+    { id: 'p15', name: '李承維', login: 'PC74' },
+    { id: 'p16', name: '陳櫻分科長', login: 'RW29' }
   ],
 
   // NPC（每個地方團隊）
