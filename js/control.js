@@ -7,7 +7,7 @@
   const PINKEY = 'banquet-control-pin';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const FULL = G.exploreMinutes * 60000;
-  const VERSION = '20261204d';   // 要和 sync.js 的版本一致，不一致代表瀏覽器混用了新舊檔案
+  const VERSION = '20261204e';   // 要和 sync.js 的版本一致，不一致代表瀏覽器混用了新舊檔案
 
   let pin = localStorage.getItem(PINKEY) || '';
   let attendOpen = !SYNC.pub.round;   // 遊戲還沒開始時預設展開出席狀況
@@ -30,7 +30,7 @@
     const label = (slides[pub.slide] || {}).label;
     mut(next);
     // 出席狀況改變會增減投影片（缺席 NPC 的情報大公開頁），讓大螢幕停在同一張
-    if (ATTEND.apply(next.absent) && next.slide === pub.slide) {
+    if (ATTEND.apply(next.absent, next.npcRound) && next.slide === pub.slide) {
       const j = slides.findIndex(x => x.label === label);
       if (j >= 0) next.slide = j;
     }
@@ -38,7 +38,7 @@
     next.round = slides[next.slide].round;
     busy = true;
     try { await SYNC.publish(next, pin); lastErr = ''; }
-    catch (e) { lastErr = e.message; toast('⚠ ' + e.message); ATTEND.apply(pub.absent); }
+    catch (e) { lastErr = e.message; toast('⚠ ' + e.message); ATTEND.apply(pub.absent, pub.npcRound); }
     busy = false; render();
   }
 
@@ -72,11 +72,56 @@
     });
   }
 
+  // 把單位換到另一輪當 NPC（換回原本那一輪就清掉紀錄）
+  const gameOnConfirm = what => !pub.round || confirm(`遊戲已經開始了。\n${what}，所有玩家的任務會重新分配，部分玩家要找的 NPC 會改變。\n\n確定要改嗎？`);
+  function moveRound(id, rid) {
+    if (ATTEND.roundOf(id) === rid) return;
+    const r = G.rounds.find(x => x.id === rid);
+    if (!gameOnConfirm(`把「${ATTEND.all.npcs[id].role}」換到${r.name}當 NPC`)) return;
+    send(s => {
+      s.npcRound = Object.assign({}, s.npcRound);
+      if (ATTEND.homeRound(id) === rid) delete s.npcRound[id]; else s.npcRound[id] = rid;
+    });
+  }
+  function autoBalance() {
+    if (!gameOnConfirm('自動平衡各輪 NPC')) return;
+    const before = ATTEND.key;
+    send(s => { s.npcRound = ATTEND.balance(s.absent, s.npcRound); })
+      .then(() => toast(ATTEND.key === before ? '已經平衡了' : '已自動平衡 ✓'));
+  }
+  function resetMoves() {
+    if (!gameOnConfirm('把所有單位換回原本的輪次')) return;
+    send(s => { s.npcRound = {}; });
+  }
+
+  // 各輪 NPC：每個出席的 NPC 單位可以切換在哪一輪
+  function roundsPanel() {
+    const A_ = ATTEND.all;
+    const counts = G.rounds.map(r => r.npcs.length);
+    const uneven = Math.max(...counts) - Math.min(...counts) > 1;
+    const ids = A_.rounds.flatMap(r => r.npcs).filter(id => !ATTEND.isAbsent(id));
+    const clashes = ATTEND.stationClashes();
+    const movedAny = Object.keys(ATTEND.moved).length > 0;
+    return `<div class="grp">各輪 NPC（點輪次可以換輪，駐點照紙本不變）</div>
+      <p class="note" style="margin:0 0 6px">${G.rounds.map(r => `${r.name} <b style="color:var(--yellow)">${r.npcs.length}</b> 位`).join('｜')}</p>
+      ${uneven ? `<div class="err" style="margin:0 0 6px">⚠ 各輪 NPC 數量差距較大，建議按「自動平衡」。</div>` : ''}
+      ${clashes.map(c => `<div class="err" style="margin:0 0 6px">⚠ ${c.round.name}的${esc(c.station)}有 ${c.ids.length} 位 NPC（${c.ids.map(id => esc(G.npcs[id].role)).join('、')}），請安排他們在駐點附近分開站。</div>`).join('')}
+      <div class="mvlist">${ids.map(id => {
+        const n = A_.npcs[id], cur = ATTEND.roundOf(id), mv = cur !== ATTEND.homeRound(id);
+        return `<div class="mvrow"><span class="mvname"><b>${esc(n.role)}</b><small>${esc(A_.units.find(u => u.id === id).short)}．${esc(n.station)}${mv ? '．<em>已換輪</em>' : ''}</small></span>
+          <span class="seg">${A_.rounds.map(r => `<button data-move="${id}" data-r="${r.id}" class="${r.id === cur ? 'on' : ''}" ${busy ? 'disabled' : ''}>${r.name}</button>`).join('')}</span></div>`;
+      }).join('')}</div>
+      <div class="row" style="margin-top:8px">
+        <button class="cbtn ${uneven ? 'pink' : 'ghost'}" data-a="balance" ${busy ? 'disabled' : ''} style="font-size:16px;padding:12px 8px">⚖ 自動平衡</button>
+        ${movedAny ? `<button class="cbtn ghost" data-a="unmove" ${busy ? 'disabled' : ''} style="font-size:16px;padding:12px 8px">↺ 全部換回原本輪次</button>` : ''}
+      </div>`;
+  }
+
   // 出席狀況面板
   function attendPanel() {
     const A_ = ATTEND.all;
     const roleOf = id => {
-      const r = A_.rounds.find(x => x.npcs.includes(id));
+      const r = G.rounds.find(x => x.id === ATTEND.roundOf(id));
       return r ? `${r.name} NPC．${A_.npcs[id].role}` : '玩家';
     };
     const chip = (id, name, sub) => {
@@ -99,6 +144,7 @@
       <p class="note" style="margin-top:8px">點一下切換出席／缺席，請在<b>遊戲開始前</b>確認。缺席的單位和旅人會從手機、大螢幕上隱藏（不能登入），玩家要找的 NPC 會依出席名單立即重新分配。</p>
       <div class="grp">單位</div>
       <div class="attlist">${A_.units.map(u => chip(u.id, u.short, roleOf(u.id))).join('')}</div>
+      ${roundsPanel()}
       <div class="grp">旅人（個人）</div>
       <div class="attlist">${A_.people.map(p => chip(p.id, p.name, '玩家')).join('')}</div>
       <div class="grp">任務分配（每位 NPC 會有幾組玩家來找）</div>
@@ -206,11 +252,14 @@
       if (a === 'savePin') { pin = document.getElementById('pin').value.trim(); localStorage.setItem(PINKEY, pin); lastErr = ''; render(); return; }
       if (a === 'clearPin') { pin = ''; localStorage.removeItem(PINKEY); render(); return; }
       if (a === 'resetAll') { resetAll(); return; }
+      if (a === 'balance') { autoBalance(); return; }
+      if (a === 'unmove') { resetMoves(); return; }
       if (a === 'reconnect') { toast('重新連線中…'); SYNC.reconnect().then(ok => toast(ok ? '已連線 ✓' : '還連不上，請確認網路')); return; }
       act[a]();
     });
     $app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
     $app.querySelectorAll('[data-absent]').forEach(b => b.onclick = () => toggleAbsent(b.dataset.absent));
+    $app.querySelectorAll('[data-move]').forEach(b => b.onclick = () => moveRound(b.dataset.move, +b.dataset.r));
     const ap = document.getElementById('attendPanel');
     if (ap) ap.ontoggle = () => { attendOpen = ap.open; };
   }
@@ -245,7 +294,7 @@
     let step = '通知手機重置';
     try {
       if (typeof SYNC.clearFound !== 'function') throw new Error('網頁檔案版本不一致，請關掉主控台分頁重新打開');
-      await SYNC.publish({ slide: 0, reveal: false, round: 0, timer: { running: false, remainingMs: 0 }, resetAt: Date.now(), absent: pub.absent || {} }, pin);   // 出席狀況保留
+      await SYNC.publish({ slide: 0, reveal: false, round: 0, timer: { running: false, remainingMs: 0 }, resetAt: Date.now(), absent: pub.absent || {}, npcRound: pub.npcRound || {} }, pin);   // 出席狀況、換輪保留
       step = '收回全場大桌';
       await sleep(2500); await SYNC.clearFound(pin);
       await sleep(4000); await SYNC.clearFound(pin);
