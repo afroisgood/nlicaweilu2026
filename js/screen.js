@@ -5,7 +5,9 @@
 (function () {
   const A = window.ART;
   document.getElementById('defs').innerHTML = A.defs;
-  const slides = window.buildSlides();
+  let slides = window.buildSlides();
+  // 出席狀況改變：缺席的 NPC 不上台，重新產生投影片
+  ATTEND.onChange(() => { slides = window.buildSlides(); cur = -1; });
 
   const stage = document.getElementById('stage');
   function fit() { stage.style.transform = `scale(${Math.min(innerWidth / 1600, innerHeight / 900)})`; }

@@ -25,12 +25,13 @@
   S.view = S.view || 'home';
   const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
+  // 用完整名單找人；主控台標記缺席的人會帶 absent: true
   function findLogin(code) {
     code = String(code || '').trim().toUpperCase().replace(/\s+/g, '');
-    const u = G.units.find(x => x.login === code);
-    if (u) return { type: 'unit', id: u.id, name: u.name, short: u.short, login: code };
-    const p = G.people.find(x => x.login === code);
-    if (p) return { type: 'person', id: p.id, name: '旅人 ' + p.name, short: p.name, login: code };
+    const u = ATTEND.all.units.find(x => x.login === code);
+    if (u) return { type: 'unit', id: u.id, name: u.name, short: u.short, login: code, absent: ATTEND.isAbsent(u.id) };
+    const p = ATTEND.all.people.find(x => x.login === code);
+    if (p) return { type: 'person', id: p.id, name: '旅人 ' + p.name, short: p.name, login: code, absent: ATTEND.isAbsent(p.id) };
     if (G.demo && code === G.demo.login) return { type: 'demo', id: 'demo', name: '示範旅人', short: '示範旅人', login: code };
     return null;
   }
@@ -53,23 +54,15 @@
   const isNpcIn = round => me().type === 'unit' && round.npcs.includes(me().id);
   const roundById = id => G.rounds.find(r => r.id === id);
 
-  // 每輪替每位玩家指定 1 位要找的 NPC（平均分配），同一位 NPC 的玩家各分到不同題目
-  function playersOf(round) {
-    return [...G.units.filter(u => !round.npcs.includes(u.id)).map(u => u.login), ...G.people.map(p => p.login)];
-  }
+  // 任務分配依出席名單計算（js/attend.js）
   function targetOf(login, round) {
     if (round.id === DEMO_ROUND.id) return 'demo';
-    const i = playersOf(round).indexOf(login);
-    return i < 0 ? null : round.npcs[(i + round.id) % round.npcs.length];
+    return ATTEND.targetOf(login, round);
   }
-  function matesOf(id) {
-    const round = G.rounds.find(r => r.npcs.includes(id));
-    return playersOf(round).filter(l => targetOf(l, round) === id);
-  }
+  const matesOf = id => ATTEND.matesOf(id);
   function questionFor(id, login = S.login) {
     if (id === 'demo') return G.demo.npc.questions[0];
-    const qs = G.npcs[id].questions;
-    return qs[Math.max(0, matesOf(id).indexOf(login)) % qs.length];
+    return ATTEND.questionFor(id, login);
   }
 
   let pub = SYNC.pub, syncStatus = SYNC.status, lastRound = null;
@@ -156,6 +149,10 @@
       if (!who) {
         msg.className = 'msg err'; msg.style.color = 'var(--yellow)'; msg.textContent = '找不到這組密碼，再確認一下紙條！';
         const c = document.getElementById('loginCard'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+        return;
+      }
+      if (who.absent) {
+        msg.className = 'msg err'; msg.style.color = 'var(--yellow)'; msg.textContent = '這組密碼今晚沒有登記出席，請找工作人員協助！';
         return;
       }
       S.login = who.login; S.view = 'home'; S.tab = null; save(); render(); scrollTo(0, 0);
@@ -260,6 +257,8 @@
 
   function playerPanel(round) {
     const p = P(), t = targetOf(S.login, round);
+    if (!t) return `<div class="card step-card"><span class="tag pink">${round.name}</span>
+      <h2 class="step-title">這一輪先休息一下</h2><p>這一輪沒有安排要找的 NPC，等主持人的下一步指示！</p></div>`;
     const n = npc(t), q = questionFor(t);
     const note = p.notes[t] || '', found = !!p.found[t];
     const st = playerStep(round);
@@ -501,8 +500,23 @@
     bindWho();
   }
 
+  // 已登入的人被主控台標記缺席：先停在這頁，改回出席就會自動回來
+  function renderAbsent() {
+    $app.innerHTML = `${topbar()}
+      <div class="wrap">
+        <div class="card purple" style="margin-top:30px">
+          <span class="tag pink">${esc(me().short)}</span>
+          <h2>目前沒有登記出席</h2>
+          <p>主控台把這組密碼標記為今晚缺席。如果你已經到現場了，請找工作人員協助，登記出席後這個畫面會自動更新。</p>
+        </div>
+        ${footer()}
+      </div>`;
+    bindWho();
+  }
+
   function render() {
     if (!S.login || !me()) return renderLogin();
+    if (me().absent) return renderAbsent();
     if (S.view === 'menu') return renderMenu();
     renderHome();
   }
@@ -521,7 +535,7 @@
         if (S.login && me()) { render(); scrollTo(0, 0); toast('主持人已重置遊戲，重新開始！'); return; }
       } else save();
     }
-    if (!S.login || !me() || isDemo()) return;
+    if (!S.login || !me() || isDemo() || me().absent) return;
     if (prevRound !== null && p.round && p.round !== prevRound) {
       S.tab = p.round; save();
       const r = roundById(p.round);
@@ -568,6 +582,17 @@
     if (el) el.innerHTML = sharedTableHtml();
     reportMine();
   });
+
+  // 主控台改了出席狀況：名單、任務分配都會變，重畫（正在打字時等打完再說）
+  let attendDirty = false;
+  function attendRender() {
+    const a = document.activeElement;
+    if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.value) { attendDirty = true; return; }
+    attendDirty = false;
+    const y = scrollY; render(); scrollTo(0, y);
+  }
+  ATTEND.onChange(attendRender);
+  addEventListener('focusout', () => { if (attendDirty) setTimeout(attendRender, 0); });
 
   render();
 

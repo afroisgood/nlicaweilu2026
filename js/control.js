@@ -2,14 +2,15 @@
 (function () {
   const G = window.GAME, A = window.ART;
   document.getElementById('defs').innerHTML = A.defs;
-  const slides = window.buildSlides();
+  let slides = window.buildSlides();
   const $app = document.getElementById('app');
   const PINKEY = 'banquet-control-pin';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const FULL = G.exploreMinutes * 60000;
-  const VERSION = '20261203e';   // 要和 sync.js 的版本一致，不一致代表瀏覽器混用了新舊檔案
+  const VERSION = '20261204a';   // 要和 sync.js 的版本一致，不一致代表瀏覽器混用了新舊檔案
 
   let pin = localStorage.getItem(PINKEY) || '';
+  let attendOpen = !SYNC.pub.round;   // 遊戲還沒開始時預設展開出席狀況
   let pub = SYNC.pub, status = SYNC.status, busy = false, lastErr = '';
 
   function toast(msg) {
@@ -26,12 +27,18 @@
     const next = JSON.parse(JSON.stringify(pub));
     next.timer = Object.assign({ running: false, remainingMs: 0 }, next.timer);
     next.timer.remainingMs = SYNC.remainingMs(pub.timer); // 先把計時器換算成現在的剩餘時間
+    const label = (slides[pub.slide] || {}).label;
     mut(next);
+    // 出席狀況改變會增減投影片（缺席 NPC 的情報大公開頁），讓大螢幕停在同一張
+    if (ATTEND.apply(next.absent) && next.slide === pub.slide) {
+      const j = slides.findIndex(x => x.label === label);
+      if (j >= 0) next.slide = j;
+    }
     next.slide = Math.max(0, Math.min(slides.length - 1, next.slide | 0));
     next.round = slides[next.slide].round;
     busy = true;
     try { await SYNC.publish(next, pin); lastErr = ''; }
-    catch (e) { lastErr = e.message; toast('⚠ ' + e.message); }
+    catch (e) { lastErr = e.message; toast('⚠ ' + e.message); ATTEND.apply(pub.absent); }
     busy = false; render();
   }
 
@@ -51,6 +58,54 @@
     minus: () => send(s => { s.timer.remainingMs = Math.max(0, s.timer.remainingMs - 60000); }),
     reset: () => send(s => { s.timer.running = false; s.timer.remainingMs = FULL; })
   };
+
+  // 切換出席／缺席：所有手機的任務會依出席名單重新分配
+  function toggleAbsent(id) {
+    const all = [...ATTEND.all.units, ...ATTEND.all.people];
+    const who = all.find(x => x.id === id);
+    if (!who) return;
+    const nowAbsent = ATTEND.isAbsent(id);
+    if (pub.round && !confirm(`遊戲已經開始了。\n把「${who.name}」改成${nowAbsent ? '出席' : '缺席'}，所有玩家的任務會重新分配，部分玩家要找的 NPC 會改變。\n\n確定要改嗎？`)) return;
+    send(s => {
+      s.absent = Object.assign({}, s.absent);
+      if (nowAbsent) delete s.absent[id]; else s.absent[id] = true;
+    });
+  }
+
+  // 出席狀況面板
+  function attendPanel() {
+    const A_ = ATTEND.all;
+    const roleOf = id => {
+      const r = A_.rounds.find(x => x.npcs.includes(id));
+      return r ? `${r.name} NPC．${A_.npcs[id].role}` : '玩家';
+    };
+    const chip = (id, name, sub) => {
+      const off = ATTEND.isAbsent(id);
+      return `<button class="att ${off ? 'off' : ''}" data-absent="${id}" ${busy ? 'disabled' : ''}>
+        <b>${off ? '✕' : '✓'} ${esc(name)}</b><small>${off ? '缺席' : esc(sub)}</small></button>`;
+    };
+    const units = G.units.length, people = G.people.length;
+    const summary = G.rounds.map(r => {
+      if (!r.npcs.length) return `<div class="err" style="margin:4px 0">⚠ ${r.name}沒有出席的 NPC，玩家這一輪沒有人可以找！</div>`;
+      const players = ATTEND.playersOf(r).length;
+      return `<p class="note" style="margin:4px 0"><b style="color:var(--cream)">${r.name}</b>（玩家 ${players} 組）：${r.npcs.map(id => {
+        const n = ATTEND.matesOf(id).length, many = n > G.npcs[id].questions.length;
+        return `${esc(G.npcs[id].role)} <b style="color:${many ? '#ff8a8a' : 'var(--yellow)'}">${n}</b>`;
+      }).join('｜')}</p>`;
+    }).join('');
+    return `<details class="panel" id="attendPanel" ${attendOpen ? 'open' : ''}>
+      <summary><h2 style="display:inline">出席狀況</h2>
+        <span class="note">　單位 ${units}/${A_.units.length}．旅人 ${people}/${A_.people.length}${Object.keys(ATTEND.absent).length ? '．<b style="color:var(--pink)">有人缺席</b>' : ''}</span></summary>
+      <p class="note" style="margin-top:8px">點一下切換出席／缺席，請在<b>遊戲開始前</b>確認。缺席的單位和旅人會從手機、大螢幕上隱藏（不能登入），玩家要找的 NPC 會依出席名單立即重新分配。</p>
+      <div class="grp">單位</div>
+      <div class="attlist">${A_.units.map(u => chip(u.id, u.short, roleOf(u.id))).join('')}</div>
+      <div class="grp">旅人（個人）</div>
+      <div class="attlist">${A_.people.map(p => chip(p.id, p.name, '玩家')).join('')}</div>
+      <div class="grp">任務分配（每位 NPC 會有幾組玩家來找）</div>
+      ${summary}
+      <p class="note">紅色數字代表玩家人數多過題目數，有些玩家會拿到相同的題目。</p>
+    </details>`;
+  }
 
   function render() {
     const cur = slides[pub.slide] || slides[0];
@@ -75,6 +130,8 @@
       <div class="panel"><p class="note" style="margin:0">⚠ 尚未設定 Firebase：目前只能遙控<b>同一台電腦、同一個瀏覽器</b>裡開啟的大螢幕（測試用）。設定方式見 README。</p></div>`}
       ${SYNC.version !== VERSION ? `<div class="err">⚠ 網頁檔案版本不一致（瀏覽器暫存了舊檔案），請關掉分頁重新打開，或強制重新整理後再操作。</div>` : ''}
       ${lastErr ? `<div class="err">⚠ ${esc(lastErr)}</div>` : ''}
+
+      ${attendPanel()}
 
       <div class="panel">
         <div class="preview"><div class="pstage" id="pstage"><div class="slide">${cur.html()}</div></div></div>
@@ -107,7 +164,7 @@
         <h2>全場大桌</h2>
         <p class="note" id="foundSummary" style="font-size:15px;color:var(--cream)"></p>
         <div class="row"><button class="cbtn pink" data-a="resetAll" ${busy ? 'disabled' : ''}>${busy === 'reset' ? '重置中…' : '🔄 全部重置（測試用）'}</button></div>
-        <p class="note">會收回全場大桌上的菜、清除所有手機的任務進度與筆記、大螢幕回到封面、倒數歸零。大家的登入狀態會保留。</p>
+        <p class="note">會收回全場大桌上的菜、清除所有手機的任務進度與筆記、大螢幕回到封面、倒數歸零。大家的登入狀態和出席狀況會保留。</p>
       </div>
 
       <div class="panel">
@@ -140,6 +197,9 @@
       act[a]();
     });
     $app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
+    $app.querySelectorAll('[data-absent]').forEach(b => b.onclick = () => toggleAbsent(b.dataset.absent));
+    const ap = document.getElementById('attendPanel');
+    if (ap) ap.ontoggle = () => { attendOpen = ap.open; };
   }
 
   addEventListener('resize', () => {
@@ -165,12 +225,12 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   async function resetAll() {
     if (SYNC.mode === 'firebase' && !pin) { lastErr = '請先輸入主控 PIN'; render(); return; }
-    if (!confirm('確定全部重置？\n\n・收回全場大桌上的菜\n・清除所有手機的任務進度與筆記\n・大螢幕回到封面、倒數歸零\n\n大家的登入狀態會保留。')) return;
+    if (!confirm('確定全部重置？\n\n・收回全場大桌上的菜\n・清除所有手機的任務進度與筆記\n・大螢幕回到封面、倒數歸零\n\n大家的登入狀態和出席狀況會保留。')) return;
     busy = 'reset'; render();
     let step = '通知手機重置';
     try {
       if (typeof SYNC.clearFound !== 'function') throw new Error('網頁檔案版本不一致，請關掉主控台分頁重新打開');
-      await SYNC.publish({ slide: 0, reveal: false, round: 0, timer: { running: false, remainingMs: 0 }, resetAt: Date.now() }, pin);
+      await SYNC.publish({ slide: 0, reveal: false, round: 0, timer: { running: false, remainingMs: 0 }, resetAt: Date.now(), absent: pub.absent || {} }, pin);   // 出席狀況保留
       step = '收回全場大桌';
       await sleep(2500); await SYNC.clearFound(pin);
       await sleep(4000); await SYNC.clearFound(pin);
@@ -191,6 +251,9 @@
       `<br>全場已上 <b>${ids.filter(id => counts[id]).length} / ${ids.length}</b> 道菜．${Object.keys(found).length} 組人上過菜`;
   }
   SYNC.subscribeFound(f => { found = f; showFound(); });
+
+  // 出席狀況改變（自己或另一台主控台改的）：重新產生投影片清單
+  ATTEND.onChange(() => { slides = window.buildSlides(); if (!busy) render(); });
 
   SYNC.subscribe((p, s) => {
     const changed = p !== pub || s !== status;
